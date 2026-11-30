@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef, useCallback } from "react"
+import React, { useState, useRef, useCallback, useEffect } from "react"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
 import {
   TreeStructure,
@@ -12,6 +12,7 @@ import {
   ChatCircleDots,
   CaretDown,
   CaretRight,
+  MagnifyingGlass,
 } from "phosphor-react"
 
 interface TreeNodeProps {
@@ -37,8 +38,9 @@ function TreeNode({
     if (!name) return
     const slug = name.toLowerCase().replace(/\s+/g, "-")
     const params = new URLSearchParams(searchParams ? Array.from(searchParams.entries()) : [])
-    params.set("chat", slug)
-    params.set("view", "chat")
+    params.set("profile", slug)
+    params.delete("chat")
+    params.delete("view")
     router.push(`${pathname}?${params.toString()}`, { scroll: false })
   }
 
@@ -370,6 +372,8 @@ export default function EngageTreeChart() {
   const [zoom, setZoom] = useState(1)
   const [activeBranch, setActiveBranch] = useState("all")
   const [viewMode, setViewMode] = useState<"tree" | "list">("tree")
+  const [selectedEngageTab, setSelectedEngageTab] = useState<"Organization" | "My Team" | "Hiring">("Organization")
+  const [engageSearchQuery, setEngageSearchQuery] = useState("")
   const [expandedDepts, setExpandedDepts] = useState<Record<string, boolean>>({
     cto: true,
     cfo: true,
@@ -422,171 +426,108 @@ export default function EngageTreeChart() {
   }
 
   return (
-    <div className="w-full flex flex-col gap-2.5 sm:gap-3 h-full min-h-0">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3.5 w-full shrink-0">
-        <div className="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 md:p-5 shadow-xs border border-gray-100 flex flex-col justify-center min-h-[70px] sm:min-h-[88px]">
-          <span className="text-[10px] sm:text-xs font-medium text-gray-500">Project Name</span>
-          <h3 className="text-sm sm:text-lg font-bold text-[#1E293B] mt-0.5 tracking-tight truncate">
+    <div className="w-full flex flex-col gap-3 h-full min-h-0 select-none">
+      <div className="w-full bg-white rounded-full px-3 py-2 sm:px-4 sm:py-2.5 shadow-xs border border-gray-100/60 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedEngageTab("Organization")
+              const params = new URLSearchParams(searchParams ? Array.from(searchParams.entries()) : [])
+              params.delete("tab")
+              params.delete("chat")
+              params.delete("view")
+              const q = params.toString()
+              router.push(`${pathname}${q ? `?${q}` : ""}`, { scroll: false })
+            }}
+            className="px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-[#5B50EC] text-white shadow-2xs"
+          >
+            Organization
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const params = new URLSearchParams(searchParams ? Array.from(searchParams.entries()) : [])
+              params.set("tab", "my-team")
+              params.delete("chat")
+              params.delete("view")
+              router.push(`${pathname}?${params.toString()}`, { scroll: false })
+            }}
+            className="px-5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer text-gray-700 hover:text-gray-900 hover:bg-gray-50"
+          >
+            My Team
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const params = new URLSearchParams(searchParams ? Array.from(searchParams.entries()) : [])
+              params.set("tab", "hiring")
+              params.delete("chat")
+              params.delete("view")
+              router.push(`${pathname}?${params.toString()}`, { scroll: false })
+            }}
+            className="px-5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer text-gray-700 hover:text-gray-900 hover:bg-gray-50"
+          >
+            Hiring
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2.5 px-3 py-1.5 flex-1 max-w-[380px] sm:border-l sm:border-gray-100">
+          <MagnifyingGlass size={16} weight="bold" className="text-gray-400 shrink-0" />
+          <input
+            type="text"
+            value={engageSearchQuery}
+            onChange={(e) => setEngageSearchQuery(e.target.value)}
+            placeholder="Search People or teams in engage"
+            className="w-full bg-transparent text-xs text-gray-800 placeholder:text-gray-400 font-medium focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 w-full shrink-0">
+        <div className="bg-white rounded-2xl p-3 sm:p-3.5 shadow-xs border border-gray-100/60 flex flex-col justify-center">
+          <span className="text-[11px] sm:text-xs font-bold text-[#5B50EC]">Project Name</span>
+          <h3 className="text-lg sm:text-xl font-extrabold text-[#111827] mt-0.5 tracking-tight truncate">
             HRMS
           </h3>
         </div>
 
-        <div className="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 md:p-5 shadow-xs border border-gray-100 flex flex-col justify-center min-h-[70px] sm:min-h-[88px]">
-          <span className="text-[10px] sm:text-xs font-medium text-gray-500">Manager</span>
-          <h3 className="text-sm sm:text-lg font-bold text-[#1E293B] mt-0.5 tracking-tight truncate">
+        <div className="bg-white rounded-2xl p-3 sm:p-3.5 shadow-xs border border-gray-100/60 flex flex-col justify-center">
+          <span className="text-[11px] sm:text-xs font-bold text-[#5B50EC]">Manager</span>
+          <h3 className="text-lg sm:text-xl font-extrabold text-[#111827] mt-0.5 tracking-tight truncate">
             Shyam Reddy
           </h3>
         </div>
 
-        <div className="bg-white rounded-xl sm:rounded-2xl p-2.5 sm:p-4 md:p-5 shadow-xs border border-gray-100 flex flex-col justify-center min-h-[70px] sm:min-h-[88px]">
-          <span className="text-[10px] sm:text-xs font-medium text-gray-500">Project Timing</span>
-          <h3 className="text-sm sm:text-lg font-bold text-[#1E293B] mt-0.5 tracking-tight truncate">
+        <div className="bg-white rounded-2xl p-3 sm:p-3.5 shadow-xs border border-gray-100/60 flex flex-col justify-center">
+          <span className="text-[11px] sm:text-xs font-bold text-[#5B50EC]">Project Timing</span>
+          <h3 className="text-lg sm:text-xl font-extrabold text-[#111827] mt-0.5 tracking-tight flex items-baseline gap-1.5 flex-wrap">
             2 Months{" "}
-            <span className="text-xs sm:text-sm font-medium text-gray-500">
+            <span className="text-xs font-normal text-gray-500">
               (23-09-2025)
             </span>
           </h3>
         </div>
       </div>
 
-      <div className="w-full bg-white rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5 shadow-xs border border-gray-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5">
-          <button
-            type="button"
-            onClick={() => scrollToBranch("all", 0)}
-            className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              activeBranch === "all"
-                ? "bg-[#8571EE] text-white shadow-2xs"
-                : "bg-gray-100 text-gray-600 hover:text-gray-900"
-            }`}
-          >
-            All Branches
-          </button>
-          {engageDepartments.map((d) => (
-            <button
-              key={d.id}
-              type="button"
-              onClick={() => scrollToBranch(d.id, d.offset)}
-              className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                activeBranch === d.id
-                  ? "bg-[#8571EE] text-white shadow-2xs"
-                  : "bg-gray-100 text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              {d.executiveRole}
-            </button>
-          ))}
-        </div>
-
-        <div className="flex items-center justify-between lg:justify-end gap-2 border-t lg:border-t-0 pt-1.5 lg:pt-0 border-gray-100">
-          <div className="flex items-center bg-gray-100 p-0.5 rounded-lg shrink-0">
-            <button
-              type="button"
-              onClick={() => setViewMode("tree")}
-              className={`px-2 py-1 text-xs font-semibold rounded-md flex items-center gap-1 cursor-pointer transition-colors ${
-                viewMode === "tree"
-                  ? "bg-white text-[#8571EE] shadow-2xs"
-                  : "text-gray-500 hover:text-gray-900"
-              }`}
-            >
-              <TreeStructure size={13} weight="bold" />
-              <span className="hidden sm:inline">Visual Tree</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("list")}
-              className={`px-2 py-1 text-xs font-semibold rounded-md flex items-center gap-1 cursor-pointer transition-colors ${
-                viewMode === "list"
-                  ? "bg-white text-[#8571EE] shadow-2xs"
-                  : "text-gray-500 hover:text-gray-900"
-              }`}
-            >
-              <ListDashes size={13} weight="bold" />
-              <span className="hidden sm:inline">Team List</span>
-            </button>
-          </div>
-
-          {viewMode === "tree" && (
-            <div className="flex items-center gap-1 bg-gray-50 p-0.5 rounded-lg border border-gray-200/80 shrink-0">
-              <button
-                type="button"
-                onClick={handleZoomOut}
-                title="Zoom Out"
-                className="w-6 h-6 flex items-center justify-center rounded text-gray-600 hover:bg-white hover:text-[#8571EE] transition-colors cursor-pointer"
-              >
-                <MagnifyingGlassMinus size={13} weight="bold" />
-              </button>
-              <span className="text-[10px] font-semibold text-gray-600 px-1 min-w-[32px] text-center">
-                {Math.round(zoom * 100)}%
-              </span>
-              <button
-                type="button"
-                onClick={handleZoomIn}
-                title="Zoom In"
-                className="w-6 h-6 flex items-center justify-center rounded text-gray-600 hover:bg-white hover:text-[#8571EE] transition-colors cursor-pointer"
-              >
-                <MagnifyingGlassPlus size={13} weight="bold" />
-              </button>
-              <button
-                type="button"
-                onClick={handleFitScreen}
-                title="Fit to Screen"
-                className="px-1.5 py-0.5 text-[10px] font-semibold text-gray-600 hover:bg-white hover:text-[#8571EE] rounded transition-colors cursor-pointer flex items-center gap-0.5 border border-gray-200"
-              >
-                <ArrowsIn size={11} weight="bold" />
-                <span>Fit</span>
-              </button>
-              {zoom !== 1 && (
-                <button
-                  type="button"
-                  onClick={handleZoomReset}
-                  className="px-1.5 py-0.5 text-[10px] font-semibold text-[#8571EE] hover:bg-white rounded transition-colors cursor-pointer"
-                >
-                  100%
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {viewMode === "tree" ? (
+      <div className="bg-white rounded-2xl shadow-xs border border-gray-100/60 w-full flex-1 min-h-0 overflow-hidden relative flex flex-col">
         <div
           ref={treeContainerRef}
-          className="bg-white rounded-xl sm:rounded-2xl shadow-xs border border-gray-100 w-full flex-1 min-h-0 overflow-auto scrollbar-thin [scrollbar-width:thin] [scrollbar-color:#CBD5E1_transparent] touch-pan-x"
+          className="w-full h-full flex-1 min-h-0 overflow-auto custom-scrollbar p-4 sm:p-6 rounded-2xl"
         >
-          <div className="sm:hidden flex items-center justify-between text-[10px] text-gray-400 px-3 pt-2">
-            <span>Tap person to chat</span>
-            <span className="text-[#8571EE] flex items-center gap-1 font-medium">
-              <ArrowsHorizontal size={12} />
-              <span>Swipe / Zoom</span>
-            </span>
+          <div className="w-[840px] min-w-[840px] mx-auto pt-2 pb-10 flex flex-col items-center select-none">
+          <div className="w-full flex justify-center">
+            <div className="flex flex-col items-center">
+              <TreeNode
+                avatar="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=160"
+                role="CEO"
+                name="Alex Johnson"
+                status="Present"
+                size="ceo"
+              />
+              <div className="w-0.5 h-2 bg-gray-300" />
+            </div>
           </div>
-
-          <div
-            style={{
-              transform: `scale(${zoom})`,
-              transformOrigin: "top center",
-              width: `${800 * zoom}px`,
-              minWidth: "100%",
-              height: `${480 * zoom}px`,
-              transition: "transform 0.15s ease-out, height 0.15s ease-out",
-            }}
-            className="flex justify-center p-2 sm:p-5"
-          >
-            <div className="w-[800px] min-w-[800px] flex flex-col items-center select-none py-2 shrink-0">
-              <div className="w-full flex justify-center">
-                <div className="flex flex-col items-center">
-                  <TreeNode
-                    avatar="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=160"
-                    role="CEO"
-                    name="Alex Johnson"
-                    status="Present"
-                    size="ceo"
-                  />
-                  <div className="w-0.5 h-2 bg-gray-300" />
-                </div>
-              </div>
 
               <svg className="w-[800px] h-3.5 pointer-events-none" viewBox="0 0 800 14">
                 <line x1="80" y1="0" x2="720" y2="0" stroke="#CBD5E1" strokeWidth="1.5" />
@@ -875,159 +816,7 @@ export default function EngageTreeChart() {
             </div>
           </div>
         </div>
-      ) : (
-        <div className="flex-1 min-h-0 overflow-y-auto pr-1 flex flex-col gap-3">
-          <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-xs border border-gray-100 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=160"
-                alt="Alex Johnson"
-                className="w-10 h-10 rounded-full object-cover ring-2 ring-emerald-500 shrink-0"
-              />
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <h4 className="font-bold text-xs sm:text-sm text-[#1E293B]">Alex Johnson</h4>
-                  <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-purple-50 text-[#8571EE]">
-                    CEO
-                  </span>
-                </div>
-                <p className="text-[11px] text-emerald-600 font-medium">Present • Executive</p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => openDirectChat("Alex Johnson")}
-              className="px-3 py-1 bg-purple-50 hover:bg-purple-100 text-[#8571EE] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <ChatCircleDots size={14} weight="bold" />
-              <span>Chat</span>
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
-            {engageDepartments.map((dept) => {
-              const isExpanded = expandedDepts[dept.id] ?? false
-              return (
-                <div
-                  key={dept.id}
-                  className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-xs border border-gray-100 flex flex-col gap-2.5"
-                >
-                  <div
-                    onClick={() => toggleDeptExpand(dept.id)}
-                    className="flex items-center justify-between cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <img
-                        src={dept.executiveAvatar}
-                        alt={dept.executiveName}
-                        className="w-9 h-9 rounded-full object-cover ring-2 ring-emerald-500 shrink-0"
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <h4 className="font-bold text-xs sm:text-sm text-[#1E293B] truncate">{dept.name}</h4>
-                          <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-purple-50 text-[#8571EE]">
-                            {dept.executiveRole}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-gray-500 truncate">
-                          {dept.executiveName} •{" "}
-                          <span className={dept.status === "Present" ? "text-emerald-600 font-medium" : "text-rose-500 font-medium"}>
-                            {dept.status}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          openDirectChat(dept.executiveName)
-                        }}
-                        className="p-1.5 text-[#8571EE] hover:bg-purple-50 rounded-lg transition-colors cursor-pointer"
-                        title={`Chat with ${dept.executiveName}`}
-                      >
-                        <ChatCircleDots size={16} weight="bold" />
-                      </button>
-                      <button
-                        type="button"
-                        className="p-1 text-gray-400 hover:text-gray-700 transition-colors"
-                      >
-                        {isExpanded ? <CaretDown size={16} weight="bold" /> : <CaretRight size={16} weight="bold" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {isExpanded && (
-                    <div className="flex flex-col gap-2 pt-2 border-t border-gray-100 animate-in fade-in duration-150">
-                      {dept.managers.map((mgr, idx) => (
-                        <div
-                          key={idx}
-                          className="bg-gray-50/80 rounded-xl p-2.5 flex flex-col gap-1.5 border border-gray-100"
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <img
-                                src={mgr.avatar}
-                                alt={mgr.name}
-                                className="w-7 h-7 rounded-full object-cover ring-1 ring-emerald-500 shrink-0"
-                              />
-                              <div>
-                                <h5 className="text-xs font-bold text-[#1E293B]">{mgr.name}</h5>
-                                <p className="text-[10px] text-[#8571EE] font-medium">{mgr.role}</p>
-                              </div>
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => openDirectChat(mgr.name)}
-                              className="px-2 py-0.5 text-[10px] font-semibold text-[#8571EE] bg-white rounded border border-purple-200 hover:bg-purple-50 transition-colors flex items-center gap-1"
-                            >
-                              <ChatCircleDots size={12} weight="bold" />
-                              <span>Chat</span>
-                            </button>
-                          </div>
-
-                          {mgr.leads && mgr.leads.length > 0 && (
-                            <div className="pl-3 border-l-2 border-purple-200 flex flex-col gap-1.5 mt-1">
-                              {mgr.leads.map((lead, lIdx) => (
-                                <div key={lIdx} className="bg-white rounded-lg p-2 border border-gray-100 flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <img
-                                      src={lead.avatar}
-                                      alt={lead.name}
-                                      className="w-6 h-6 rounded-full object-cover"
-                                    />
-                                    <div>
-                                      <span className="text-xs font-semibold text-gray-800">{lead.name}</span>
-                                      <span className="text-[10px] text-gray-400 ml-1.5">({lead.role})</span>
-                                    </div>
-                                  </div>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => openDirectChat(lead.name)}
-                                    className="p-1 text-gray-400 hover:text-[#8571EE] transition-colors"
-                                    title={`Chat with ${lead.name}`}
-                                  >
-                                    <ChatCircleDots size={14} weight="bold" />
-                                  </button>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      )}
-    </div>
+      </div>
   )
 }
+

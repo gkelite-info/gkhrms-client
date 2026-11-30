@@ -41,6 +41,20 @@ export default function MainLayout({
     return <div className="w-full h-screen overflow-hidden">{children}</div>
   }
 
+  if (pathname?.startsWith("/employee")) {
+    return (
+      <div className="w-full h-[100vh] bg-gradient-to-b from-[#DEDCFA] to-[#F1F1FD] flex overflow-hidden">
+        <Sidebar />
+        <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
+          <Header />
+          <main className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar">
+            {children}
+          </main>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="w-full h-[100vh] bg-gradient-to-b from-[#DEDCFA] to-[#F1F1FD] flex flex-col overflow-hidden">
       <Header />
