@@ -7,28 +7,29 @@ import { motion, AnimatePresence } from "framer-motion"
 import {
   SquaresFour,
   House,
-  UsersThree,
   UserCircle,
   CheckCircle,
   ChatTeardropText,
+  CurrencyCircleDollar,
   Laptop,
   Folder,
   ChartBar,
   X,
 } from "phosphor-react"
 import { ReusableSidebarItem } from "../../../reusableComponents/ReusableSidebar"
+import { WorkHubTableIcon } from "../../app/(main)/chairman/components/WorkHubTableIcon"
 
 export const employeeNavItems: ReusableSidebarItem[] = [
   { label: "Home", href: "/employee", icon: House, exact: true },
   { label: "Me", href: "/employee/me", icon: UserCircle },
   { label: "Attendance", href: "/employee/attendance", icon: CheckCircle },
   { label: "Engage", href: "/employee/engage", icon: ChatTeardropText },
-  { label: "Automation", href: "/employee/engage?tab=automation", icon: Laptop },
   {
     label: "Finance & Payroll",
     href: "/employee/finance",
-    icon: Laptop,
+    icon: CurrencyCircleDollar,
   },
+  { label: "Work Hub", href: "/employee/work-hub", icon: WorkHubTableIcon },
   { label: "Meetings", href: "/employee/engage?tab=meetings", icon: Laptop },
   { label: "Drive", href: "/employee/engage?tab=drive", icon: Folder },
   { label: "Performance", href: "/employee/performance", icon: ChartBar },
@@ -74,15 +75,12 @@ export default function EmployeeNavbar({ className = "" }: EmployeeNavbarProps) 
     if (item.label === "Meetings") {
       return pathname.startsWith("/employee/engage") && tab === "meetings"
     }
-    if (item.label === "Automation") {
-      return pathname.startsWith("/employee/engage") && tab === "automation"
-    }
     if (item.label === "Drive") {
       return pathname.startsWith("/employee/engage") && tab === "drive"
     }
 
     if (item.label === "Engage") {
-      if (tab === "meetings" || tab === "automation" || tab === "drive") {
+      if (tab === "meetings" || tab === "drive") {
         return false
       }
       return (
@@ -138,8 +136,8 @@ export default function EmployeeNavbar({ className = "" }: EmployeeNavbarProps) 
             }`}
           >
             <Icon
-              size={20}
-              weight="bold"
+              size={22}
+              weight="regular"
               className={isActive ? "text-white shrink-0" : "text-[#2D3748] shrink-0"}
             />
             <span
