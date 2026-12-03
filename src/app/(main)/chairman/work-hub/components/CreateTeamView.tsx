@@ -24,8 +24,14 @@ import {
   List,
   Stack,
   CaretDown,
+  ArrowLeft,
 } from "phosphor-react"
 import SaveTeamStructureModal from "./SaveTeamStructureModal"
+import {
+  DeleteTeamStructureModal,
+  EditTeamStructureModal,
+  SavedStructureItem as ModalSavedStructureItem,
+} from "../../../productmanager/workhub/PmTeamStructureModals"
 
 type TeamRole = "Project Manager" | "Manager" | "Team Lead" | "Employee"
 type TeamBuilderTab =
@@ -305,6 +311,22 @@ export default function CreateTeamView() {
     useState(false)
   const [otherSortBy, setOtherSortBy] = useState("Last Updated")
   const [otherSortDropdownOpen, setOtherSortDropdownOpen] = useState(false)
+  const [otherStructures, setOtherStructures] =
+    useState<OtherPmStructureItem[]>(OTHER_PM_STRUCTURES)
+  const [viewingStructure, setViewingStructure] = useState<{
+    title: string
+    subtitle: string
+    tree: TeamNode
+    returnTab: "My Team Structures" | "Other's Team Structures"
+  } | null>(null)
+  const [editingStructure, setEditingStructure] = useState<{
+    source: "my" | "other"
+    item: ModalSavedStructureItem
+  } | null>(null)
+  const [deletingStructure, setDeletingStructure] = useState<{
+    source: "my" | "other"
+    item: ModalSavedStructureItem
+  } | null>(null)
 
   const currentTree = treeHistory[historyIndex]
   const selectedNode = useMemo(
@@ -536,6 +558,136 @@ export default function CreateTeamView() {
     </div>
   )
 
+  const renderReadOnlyTree = (node: TeamNode) => (
+    <div key={node.id} className="flex flex-col items-center">
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-2xs px-3.5 py-2.5 flex items-center gap-2.5 min-w-[165px]">
+        <img
+          src={node.avatar}
+          alt={node.name}
+          className="w-8 h-8 rounded-full object-cover border border-gray-200 shrink-0"
+        />
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-gray-900 truncate">
+            {node.name}
+          </p>
+          <p className="text-[10px] font-semibold text-[#5B50EC] mt-0.5 truncate">
+            {node.role}
+          </p>
+        </div>
+      </div>
+
+      {node.children.length > 0 && (
+        <>
+          <div className="w-px h-5 bg-gray-200" />
+          {node.children.length > 1 && (
+            <div className="w-56 h-px bg-gray-200" />
+          )}
+          <div className="flex items-start justify-center gap-6">
+            {node.children.map((child) => (
+              <div key={child.id} className="flex flex-col items-center">
+                <div className="w-px h-4 bg-gray-200" />
+                {renderReadOnlyTree(child)}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+
+  const handleSaveEditedStructure = (updated: ModalSavedStructureItem) => {
+    if (!editingStructure) return
+    if (editingStructure.source === "my") {
+      setMyStructures((prev) =>
+        prev.map((s) => (s.id === updated.id ? updated : s))
+      )
+    } else {
+      setOtherStructures((prev) =>
+        prev.map((o) =>
+          o.id === updated.id
+            ? {
+                ...o,
+                managerName: updated.name,
+                structureName: updated.structureName,
+                teamSize: updated.membersCount,
+                lastUpdated: updated.updatedAt,
+              }
+            : o
+        )
+      )
+    }
+    setEditingStructure(null)
+  }
+
+  const handleConfirmDeleteStructure = (id: string) => {
+    if (!deletingStructure) return
+    if (deletingStructure.source === "my") {
+      setMyStructures((prev) => prev.filter((s) => s.id !== id))
+    } else {
+      setOtherStructures((prev) => prev.filter((o) => o.id !== id))
+    }
+    setDeletingStructure(null)
+  }
+
+  const renderStructureModals = () => (
+    <>
+      <EditTeamStructureModal
+        item={editingStructure?.item ?? null}
+        onClose={() => setEditingStructure(null)}
+        onSave={handleSaveEditedStructure}
+      />
+      <DeleteTeamStructureModal
+        item={deletingStructure?.item ?? null}
+        onClose={() => setDeletingStructure(null)}
+        onConfirmDelete={handleConfirmDeleteStructure}
+      />
+    </>
+  )
+
+  if (viewingStructure) {
+    return (
+      <div className="space-y-5">
+        <div className="bg-white rounded-3xl border border-gray-100 p-5 sm:p-7 shadow-2xs space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-gray-100">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveCenterTab(viewingStructure.returnTab)
+                  setViewingStructure(null)
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 text-xs font-semibold cursor-pointer"
+              >
+                <ArrowLeft size={14} weight="bold" />
+                <span>Back</span>
+              </button>
+              <div>
+                <h3 className="text-sm sm:text-base font-bold text-gray-900">
+                  {viewingStructure.title}
+                </h3>
+                <p className="text-xs text-gray-500">
+                  {viewingStructure.subtitle}
+                </p>
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F0FF] text-[#5B50EC] text-xs font-semibold">
+              <TreeStructure size={14} weight="bold" />
+              <span>Team Structure View</span>
+            </span>
+          </div>
+
+          <div className="overflow-x-auto py-6">
+            <div className="min-w-[520px] flex justify-center">
+              {renderReadOnlyTree(viewingStructure.tree)}
+            </div>
+          </div>
+        </div>
+        {renderStructureModals()}
+      </div>
+    )
+  }
+
   if (activeCenterTab === "My Team Structures") {
     return (
       <div className="space-y-5">
@@ -604,7 +756,17 @@ export default function CreateTeamView() {
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <button
                     type="button"
-                    onClick={() => setActiveCenterTab("Create Team Structure")}
+                    onClick={() =>
+                      setViewingStructure({
+                        title: item.name,
+                        subtitle: `Structure Name: ${item.structureName} • ${item.membersCount} Members`,
+                        tree: {
+                          ...INITIAL_TREE,
+                          name: item.name.split("–")[0].trim() || INITIAL_TREE.name,
+                        },
+                        returnTab: "My Team Structures",
+                      })
+                    }
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#F3F0FF] hover:bg-[#EDE9FE] text-[#5B50EC] text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Eye size={14} weight="regular" />
@@ -612,7 +774,9 @@ export default function CreateTeamView() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveCenterTab("Create Team Structure")}
+                    onClick={() =>
+                      setEditingStructure({ source: "my", item })
+                    }
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <PencilSimple size={14} weight="regular" />
@@ -621,9 +785,7 @@ export default function CreateTeamView() {
                   <button
                     type="button"
                     onClick={() =>
-                      setMyStructures((prev) =>
-                        prev.filter((s) => s.id !== item.id)
-                      )
+                      setDeletingStructure({ source: "my", item })
                     }
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-[#FECACA] bg-[#FEF2F2]/60 hover:bg-[#FEE2E2] text-[#EF4444] text-xs font-semibold transition-colors cursor-pointer"
                   >
@@ -635,12 +797,13 @@ export default function CreateTeamView() {
             </div>
           ))}
         </div>
+        {renderStructureModals()}
       </div>
     )
   }
 
   if (activeCenterTab === "Other's Team Structures") {
-    const filteredOtherStructures = OTHER_PM_STRUCTURES.filter((item) => {
+    const filteredOtherStructures = otherStructures.filter((item) => {
       const q = otherSearch.toLowerCase()
       const matchesSearch =
         item.managerName.toLowerCase().includes(q) ||
@@ -701,7 +864,7 @@ export default function CreateTeamView() {
 
               {otherManagerDropdownOpen && (
                 <div className="absolute right-0 top-full mt-1.5 w-44 bg-white rounded-xl shadow-lg border border-gray-100 p-1.5 z-20 space-y-0.5">
-                  {["All Managers", ...OTHER_PM_STRUCTURES.map((i) => i.managerName)].map(
+                  {["All Managers", ...otherStructures.map((i) => i.managerName)].map(
                     (name) => (
                       <button
                         key={name}
@@ -832,18 +995,73 @@ export default function CreateTeamView() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveCenterTab("Create Team Structure")}
-                  className="w-full py-2 rounded-xl bg-[#EDE9FE]/80 hover:bg-[#EDE9FE] text-[#5B50EC] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Eye size={14} weight="regular" />
-                  <span>View</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setViewingStructure({
+                        title: `${item.managerName} – ${item.structureName}`,
+                        subtitle: `${item.managerRole} • ${item.teamSize} Members`,
+                        tree: {
+                          ...INITIAL_TREE,
+                          name: item.managerName,
+                          role: "Project Manager",
+                          avatar: item.avatar,
+                        },
+                        returnTab: "Other's Team Structures",
+                      })
+                    }
+                    className="flex-1 py-2 px-3 rounded-xl bg-[#EDE9FE]/80 hover:bg-[#EDE9FE] text-[#5B50EC] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Eye size={14} weight="regular" />
+                    <span>View</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setEditingStructure({
+                        source: "other",
+                        item: {
+                          id: item.id,
+                          name: item.managerName,
+                          structureName: item.structureName,
+                          membersCount: item.teamSize,
+                          createdAt: item.lastUpdated,
+                          updatedAt: item.lastUpdated,
+                        },
+                      })
+                    }
+                    className="py-2 px-3 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <PencilSimple size={14} weight="regular" />
+                    <span>Edit</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDeletingStructure({
+                        source: "other",
+                        item: {
+                          id: item.id,
+                          name: item.managerName,
+                          structureName: item.structureName,
+                          membersCount: item.teamSize,
+                          createdAt: item.lastUpdated,
+                          updatedAt: item.lastUpdated,
+                        },
+                      })
+                    }
+                    className="py-2 px-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2]/60 hover:bg-[#FEE2E2] text-[#EF4444] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Trash size={14} weight="regular" />
+                    <span>Delete</span>
+                  </button>
+                </div>
               </div>
             </div>
           ))}
         </div>
+        {renderStructureModals()}
       </div>
     )
   }
@@ -1116,6 +1334,7 @@ export default function CreateTeamView() {
           setTimeout(() => setSavedNotice(false), 3000)
         }}
       />
+      {renderStructureModals()}
     </div>
   )
 }
