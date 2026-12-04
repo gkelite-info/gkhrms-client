@@ -23,6 +23,9 @@ export default function MainLayout({
   const isAccountantExecutive = pathname?.startsWith("/accountantexecutive")
   const isTechAdmin = pathname?.startsWith("/techadmin")
   const isChairman = pathname?.startsWith("/chairman")
+  const isProductManager = pathname?.startsWith("/productmanager")
+  const isManager = pathname?.startsWith("/manager")
+  const isTeamLead = pathname?.startsWith("/teamlead")
   const isAsstManager =
     pathname?.startsWith("/asstmanager") ||
     pathname?.startsWith("/assistantmanager")
@@ -36,6 +39,9 @@ export default function MainLayout({
     isAccountantExecutive ||
     isTechAdmin ||
     isChairman ||
+    isProductManager ||
+    isManager ||
+    isTeamLead ||
     isAsstManager
   ) {
     return <div className="w-full h-screen overflow-hidden">{children}</div>

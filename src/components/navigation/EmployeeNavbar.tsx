@@ -14,6 +14,7 @@ import {
   Laptop,
   Folder,
   ChartBar,
+  User,
   X,
 } from "phosphor-react"
 import { ReusableSidebarItem } from "../../../reusableComponents/ReusableSidebar"
@@ -29,10 +30,15 @@ export const employeeNavItems: ReusableSidebarItem[] = [
     href: "/employee/finance",
     icon: CurrencyCircleDollar,
   },
-  { label: "Work Hub", href: "/employee/work-hub", icon: WorkHubTableIcon },
+  {
+    label: "Work Hub",
+    href: "/employee/work-hub?tab=work-management",
+    icon: WorkHubTableIcon,
+  },
   { label: "Meetings", href: "/employee/engage?tab=meetings", icon: Laptop },
   { label: "Drive", href: "/employee/engage?tab=drive", icon: Folder },
   { label: "Performance", href: "/employee/performance", icon: ChartBar },
+  { label: "Profile", href: "/employee/profile", icon: User },
 ]
 
 export interface EmployeeNavbarProps {
@@ -116,7 +122,7 @@ export default function EmployeeNavbar({ className = "" }: EmployeeNavbarProps) 
   }
 
   const renderNavButtons = (onItemClick?: () => void) => (
-    <nav className="flex flex-col gap-2 w-full">
+    <nav className="flex flex-col gap-2.5 w-full">
       {employeeNavItems.map((item) => {
         const Icon = item.icon
         const isActive = checkIsActive(item)
@@ -129,10 +135,10 @@ export default function EmployeeNavbar({ className = "" }: EmployeeNavbarProps) 
               if (item.onClick) item.onClick()
               if (onItemClick) onItemClick()
             }}
-            className={`w-full min-h-[58px] py-2 px-1 rounded-2xl flex flex-col items-center justify-center gap-1 text-center transition-all ${
+            className={`w-full min-h-[68px] py-2 px-1.5 rounded-2xl flex flex-col items-center justify-center gap-1 text-center transition-all duration-150 ${
               isActive
-                ? "bg-[#5046E5] text-white shadow-xs"
-                : "bg-[#ECEEF2] hover:bg-[#E2E5EB] text-[#2D3748]"
+                ? "bg-[#5B50EC] text-white shadow-md shadow-[#5B50EC]/30"
+                : "bg-[#EBECEF] hover:bg-[#E2E4E8] text-[#2D3748]"
             }`}
           >
             <Icon
@@ -156,24 +162,26 @@ export default function EmployeeNavbar({ className = "" }: EmployeeNavbarProps) 
   return (
     <>
       <aside
-        className={`hidden lg:flex w-[128px] min-w-[128px] max-w-[128px] h-full flex-col py-3 px-2 bg-white border-r border-gray-100 select-none shrink-0 ${className}`}
+        className={`hidden lg:flex w-[155px] min-w-[155px] max-w-[155px] h-full flex-col justify-between py-4 bg-white border-r border-gray-100 select-none shrink-0 shadow-2xs ${className}`}
       >
-        <div className="w-full flex items-center gap-2.5 px-1 py-1 shrink-0 mb-3">
-          <div className="w-9 h-9 rounded-xl bg-[#5B50EC] flex items-center justify-center text-white shadow-xs shrink-0">
-            <SquaresFour size={22} weight="fill" />
+        <div className="flex-1 overflow-y-auto custom-scrollbar sidebar-scrollbar px-3 flex flex-col min-h-0">
+          <div className="flex items-center gap-2.5 pb-4 px-1 shrink-0">
+            <div className="w-10 h-10 rounded-2xl bg-[#5B50EC] flex items-center justify-center text-white shadow-md shadow-[#5B50EC]/20 shrink-0">
+              <SquaresFour size={21} weight="bold" />
+            </div>
+            <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              <span className="block text-[13px] font-bold text-gray-900 leading-tight tracking-tight whitespace-nowrap">
+                GK-HRMS
+              </span>
+              <span className="block text-[10px] font-semibold text-slate-400 tracking-wider uppercase mt-0.5 whitespace-nowrap">
+                EMPLOYEE
+              </span>
+            </div>
           </div>
-          <div className="flex flex-col justify-center leading-tight shrink-0">
-            <span className="text-[13px] font-extrabold text-[#111827] tracking-tight whitespace-nowrap">
-              GK-HRMS
-            </span>
-            <span className="text-[9px] font-bold text-[#9CA3AF] tracking-wider uppercase whitespace-nowrap">
-              EMPLOYEE
-            </span>
-          </div>
-        </div>
 
-        <div className="flex-1 min-h-0 w-full overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-          {renderNavButtons()}
+          <div className="pt-1 flex-1">
+            {renderNavButtons()}
+          </div>
         </div>
       </aside>
 
@@ -194,7 +202,7 @@ export default function EmployeeNavbar({ className = "" }: EmployeeNavbarProps) 
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 250 }}
-              className="lg:hidden fixed top-0 left-0 bottom-0 z-50 w-[140px] bg-white py-4 px-2.5 shadow-2xl flex flex-col justify-between overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+              className="lg:hidden fixed top-0 left-0 bottom-0 z-50 w-[170px] bg-white py-4 px-2.5 shadow-2xl flex flex-col justify-between overflow-y-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
             >
               <div className="flex flex-col gap-3 flex-1 min-h-0">
                 <div className="flex items-center justify-between px-1">

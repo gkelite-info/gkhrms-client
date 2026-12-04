@@ -1,72 +1,76 @@
 "use client"
 
-import { Bell, Menu, Search } from "lucide-react"
-import Image from "next/image"
+import React from "react"
+import { MagnifyingGlass, Bell, List, SquaresFour } from "phosphor-react"
 
-interface HrManagerHeaderProps {
-  onOpenMobile: () => void
-  searchQuery: string
-  onSearchChange: (value: string) => void
-}
-
-export default function HrManagerHeader({
-  onOpenMobile,
-  searchQuery,
-  onSearchChange,
-}: HrManagerHeaderProps) {
+export default function HrManagerHeader() {
   return (
-    <header className="w-full h-16 bg-[#EEF0FC] px-4 sm:px-8 flex items-center justify-between gap-4 sticky top-0 z-30 shrink-0">
-      <div className="flex items-center gap-2 lg:hidden">
+    <header className="w-full h-16 flex items-center justify-between bg-white border-b border-gray-100 select-none px-4 sm:px-6 gap-4 sticky top-0 z-20 shrink-0">
+      <div className="flex items-center gap-2 lg:hidden shrink-0">
         <button
           type="button"
-          onClick={onOpenMobile}
-          className="p-2 text-slate-600 hover:text-slate-900 hover:bg-white/80 rounded-xl transition-colors cursor-pointer"
-          aria-label="Open menu"
+          onClick={() => {
+            window.dispatchEvent(new CustomEvent("toggle-hrmanager-sidebar"))
+          }}
+          className="p-1.5 rounded-lg text-gray-700 hover:bg-gray-100 cursor-pointer flex items-center justify-center transition-colors"
+          aria-label="Toggle navigation menu"
         >
-          <Menu className="w-5 h-5" />
+          <List size={22} weight="bold" />
         </button>
+        <div className="flex items-center gap-1.5">
+          <div className="w-7 h-7 rounded-lg bg-[#5B50EC] flex items-center justify-center text-white shadow-xs shrink-0">
+            <SquaresFour size={16} weight="fill" />
+          </div>
+          <span className="text-xs font-extrabold text-[#111827] whitespace-nowrap">
+            GK-HRMS
+          </span>
+        </div>
       </div>
 
-      <div className="flex-1 max-w-xl hidden sm:block">
-        <div className="relative flex items-center">
-          <Search className="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none" />
+      <div className="flex-1 flex items-center justify-start pl-0 sm:pl-2">
+        <div className="flex items-center bg-[#C5C1FF] gap-3 h-[40px] w-full max-w-[520px] rounded-full px-4">
+          <MagnifyingGlass
+            size={18}
+            weight="bold"
+            className="text-[#323232] cursor-pointer shrink-0"
+          />
           <input
             type="text"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search employees, departments, attendance, etc..."
-            className="w-full h-10 pl-11 pr-4 bg-white text-xs text-slate-800 placeholder-slate-400 font-normal rounded-full shadow-xs border border-transparent focus:border-[#4F46E5]/30 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15 transition-all"
+            placeholder="Search employees, teams, requests, etc..."
+            className="text-[#323232] font-medium placeholder:text-[#4B5563] text-xs focus:outline-none w-full bg-transparent"
           />
         </div>
       </div>
 
-      <div className="flex items-center gap-4 sm:gap-6 shrink-0 ml-auto">
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative p-2 text-slate-600 hover:text-slate-900 hover:bg-white/60 rounded-full transition-colors cursor-pointer"
-        >
-          <Bell className="w-5 h-5 text-slate-600" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#3B82F6] rounded-full ring-2 ring-[#EEF0FC]" />
-        </button>
+      <div className="flex items-center justify-end gap-3 sm:gap-4 shrink-0">
+        <div className="relative flex items-center justify-center">
+          <button
+            type="button"
+            className="text-gray-600 p-2 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
+            aria-label="Notifications"
+          >
+            <Bell size={20} weight="bold" />
+          </button>
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF4F81] ring-2 ring-white" />
+        </div>
 
-        <div className="flex items-center gap-3">
-          <div className="relative w-9 h-9 rounded-full overflow-hidden ring-1 ring-slate-200/70 shrink-0">
-            <Image
-              src="/images/jane_smith.jpg"
-              alt="Eleanor Vance"
-              fill
-              className="object-cover"
-              sizes="36px"
-            />
-          </div>
-          <div className="hidden sm:flex flex-col text-left leading-tight">
-            <span className="text-xs font-bold text-slate-800">
+        <div className="h-6 w-px bg-slate-200 hidden sm:block" />
+
+        <div className="flex items-center gap-2.5">
+          <div className="hidden sm:flex flex-col text-right leading-tight">
+            <span className="text-xs font-bold text-gray-900">
               Eleanor Vance
             </span>
-            <span className="text-[11px] font-medium text-slate-400">
-              HR Manager
+            <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+              HR MANAGER
             </span>
+          </div>
+          <div className="w-9 h-9 rounded-full overflow-hidden ring-1 ring-gray-200">
+            <img
+              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=120&auto=format&fit=crop&q=80"
+              alt="Eleanor Vance"
+              className="w-full h-full object-cover"
+            />
           </div>
         </div>
       </div>

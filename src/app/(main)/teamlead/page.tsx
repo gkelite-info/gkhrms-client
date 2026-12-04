@@ -1,21 +1,9 @@
-import { redirect } from "next/navigation"
+import TabPlaceholderPage from "@/components/common/TabPlaceholderPage"
 
-type PageProps = {
-  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>
+export const metadata = {
+  title: "Home | GK-HRMS",
 }
 
-export default async function TeamLeadPage(props: PageProps) {
-  const searchParams = await props.searchParams
-  const params = new URLSearchParams()
-  if (searchParams) {
-    for (const [k, v] of Object.entries(searchParams)) {
-      if (typeof v === "string") {
-        params.set(k, v)
-      } else if (Array.isArray(v)) {
-        v.forEach((val) => params.append(k, val))
-      }
-    }
-  }
-  const qs = params.toString()
-  redirect(`/teamlead/attendance${qs ? `?${qs}` : ""}`)
+export default function TeamLeadPage() {
+  return <TabPlaceholderPage title="Home" />
 }
