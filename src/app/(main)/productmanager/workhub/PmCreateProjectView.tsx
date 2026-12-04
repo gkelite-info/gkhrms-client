@@ -29,6 +29,7 @@ import { TeamMemberAssignment } from "../../chairman/work-hub/components/types"
 interface PmCreateProjectViewProps {
   onBackToWorkManagement: () => void
   onGoToWorkSplit: () => void
+  portalRole?: "productmanager" | "manager" | "employee"
 }
 
 interface TeamRow {
@@ -184,6 +185,7 @@ function getCapacityDotColor(capacity: TeamRow["capacity"]): string {
 export default function PmCreateProjectView({
   onBackToWorkManagement,
   onGoToWorkSplit,
+  portalRole = "productmanager",
 }: PmCreateProjectViewProps) {
   const [selectedProject, setSelectedProject] = useState(ASSIGNED_PROJECTS[0])
   const [breakdownName, setBreakdownName] = useState(
@@ -307,7 +309,11 @@ export default function PmCreateProjectView({
               Select Assigned Project / Work
             </h3>
             <p className="text-xs text-gray-400 mt-0.5">
-              Choose the project or work assigned to you by the Chairman.
+              {portalRole === "manager"
+                ? "Choose the project or work assigned to you by the Project Manager."
+                : portalRole === "employee"
+                ? "Choose the project or work assigned to you by your Team Lead."
+                : "Choose the project or work assigned to you by the Chairman."}
             </p>
           </div>
         </div>

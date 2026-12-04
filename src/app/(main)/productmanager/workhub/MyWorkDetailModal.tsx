@@ -18,6 +18,7 @@ import {
   WorkItemPriority,
   WorkItemStatus,
 } from "./pmWorkHubData"
+import WorkAllocationPdfModal from "../../chairman/work-hub/components/WorkAllocationPdfModal"
 
 interface MyWorkDetailModalProps {
   item: PmWorkItem | null
@@ -85,6 +86,7 @@ export default function MyWorkDetailModal({
   onStatusChange,
 }: MyWorkDetailModalProps) {
   const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false)
+  const [isPdfOpen, setIsPdfOpen] = useState(false)
 
   useEffect(() => {
     setIsStatusMenuOpen(false)
@@ -279,7 +281,8 @@ export default function MyWorkDetailModal({
                 return (
                   <div
                     key={att.id}
-                    className="rounded-2xl border border-gray-100 bg-white px-4 py-3 flex items-center justify-between gap-3"
+                    onClick={() => setIsPdfOpen(true)}
+                    className="rounded-2xl border border-gray-100 bg-white px-4 py-3 flex items-center justify-between gap-3 cursor-pointer hover:border-[#C4B5FD] transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -297,6 +300,10 @@ export default function MyWorkDetailModal({
 
                     <button
                       type="button"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        setIsPdfOpen(true)
+                      }}
                       aria-label={`Download ${att.name}`}
                       className="w-8 h-8 rounded-xl border border-gray-100 text-gray-500 hover:text-[#5B50EC] hover:bg-[#F3F1FE] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
                     >
@@ -319,6 +326,12 @@ export default function MyWorkDetailModal({
           </button>
         </div>
       </div>
+
+      <WorkAllocationPdfModal
+        isOpen={isPdfOpen}
+        onClose={() => setIsPdfOpen(false)}
+        projectName={item.title}
+      />
     </div>
   )
 }

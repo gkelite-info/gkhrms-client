@@ -1,6 +1,9 @@
-import { redirect } from "next/navigation"
+import TabPlaceholderPage from "@/components/common/TabPlaceholderPage"
 
-export default function AsstManagerIndexPage() {
-  redirect("/asstmanager/attendance")
+export const metadata = {
+  title: "Home | GK-HRMS",
 }
 
+export default function AsstManagerIndexPage() {
+  return <TabPlaceholderPage title="Home" />
+}

@@ -136,15 +136,15 @@ export default function ProductManagerSidebar() {
           <aside className="relative w-[170px] bg-white h-full z-10 flex flex-col justify-between py-5 shadow-2xl border-r border-gray-100">
             <div className="flex flex-col gap-4 flex-1 min-h-0">
               <div className="flex items-center justify-between px-3 pb-2 border-b border-gray-100">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
                   <div className="w-9 h-9 rounded-xl bg-[#5B50EC] text-white flex items-center justify-center shrink-0">
                     <SquaresFour size={19} weight="bold" />
                   </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-gray-900 leading-tight">
+                  <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <h3 className="text-xs font-bold text-gray-900 leading-tight whitespace-nowrap">
                       GK-HRMS
                     </h3>
-                    <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider">
+                    <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
                       PRODUCT MANAGER
                     </p>
                   </div>
@@ -171,11 +171,11 @@ export default function ProductManagerSidebar() {
             <div className="w-10 h-10 rounded-2xl bg-[#5B50EC] text-white flex items-center justify-center shrink-0 shadow-md shadow-[#5B50EC]/20">
               <SquaresFour size={21} weight="bold" />
             </div>
-            <div className="min-w-0">
-              <h2 className="text-sm font-bold text-gray-900 leading-tight">
+            <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              <h2 className="text-[13px] font-bold text-gray-900 leading-tight tracking-tight whitespace-nowrap">
                 GK-HRMS
               </h2>
-              <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5 leading-tight">
+              <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5 leading-tight whitespace-nowrap">
                 PRODUCT MANAGER
               </p>
             </div>

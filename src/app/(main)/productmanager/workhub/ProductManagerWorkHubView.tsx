@@ -84,14 +84,22 @@ function getStatusPill(status: WorkItemStatus): {
   }
 }
 
-export default function ProductManagerWorkHubView() {
+export interface ProductManagerWorkHubViewProps {
+  portalRole?: "productmanager" | "manager" | "employee"
+}
+
+export default function ProductManagerWorkHubView({
+  portalRole = "productmanager",
+}: ProductManagerWorkHubViewProps = {}) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
   const rawTab = searchParams.get("tab")
   const activeMainTab: MainTab =
-    rawTab === "create-project"
+    portalRole === "employee"
+      ? "Work Management"
+      : rawTab === "create-project"
       ? "Create Project"
       : rawTab === "create-team"
       ? "Create Team"
@@ -99,7 +107,11 @@ export default function ProductManagerWorkHubView() {
 
   const rawSubTab = searchParams.get("subTab")
   const activeSubTab: SubTab =
-    rawSubTab === "assigned-work" ? "Assigned Work" : "My Work"
+    portalRole === "employee"
+      ? "My Work"
+      : rawSubTab === "assigned-work"
+      ? "Assigned Work"
+      : "My Work"
   const activeCreateProjectSubTab: CreateProjectSubTab =
     rawSubTab === "work-split" ? "Work Split" : "AI Project Assistant"
   const activeCreateTeamSubTab: PmTeamSubTab =
@@ -109,11 +121,21 @@ export default function ProductManagerWorkHubView() {
 
   const selectedItemId = searchParams.get("view")
 
-  const [myWorkItems, setMyWorkItems] = useState<PmWorkItem[]>(
-    INITIAL_PM_MY_WORK_ITEMS
+  const [myWorkItems, setMyWorkItems] = useState<PmWorkItem[]>(() =>
+    portalRole === "manager"
+      ? INITIAL_PM_MY_WORK_ITEMS.map((item) => ({
+          ...item,
+          assignedByRole: "Project Manager",
+        }))
+      : INITIAL_PM_MY_WORK_ITEMS
   )
-  const [assignedWorkItems, setAssignedWorkItems] = useState<PmWorkItem[]>(
-    INITIAL_PM_ASSIGNED_WORK_ITEMS
+  const [assignedWorkItems, setAssignedWorkItems] = useState<PmWorkItem[]>(() =>
+    portalRole === "manager"
+      ? INITIAL_PM_ASSIGNED_WORK_ITEMS.map((item) => ({
+          ...item,
+          assignedToType: "Team Lead",
+        }))
+      : INITIAL_PM_ASSIGNED_WORK_ITEMS
   )
 
   const [searchQuery, setSearchQuery] = useState("")
@@ -326,46 +348,48 @@ export default function ProductManagerWorkHubView() {
       ref={containerRef}
       className="w-full min-h-full p-4 sm:p-6 lg:p-7 space-y-6"
     >
-      <div className="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          onClick={() => handleMainTabChange("Work Management")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-            activeMainTab === "Work Management"
-              ? "bg-[#5B50EC] text-white shadow-xs"
-              : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-          }`}
-        >
-          <Table size={16} weight="bold" />
-          <span>Work Management</span>
-        </button>
+      {portalRole !== "employee" && (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => handleMainTabChange("Work Management")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              activeMainTab === "Work Management"
+                ? "bg-[#5B50EC] text-white shadow-xs"
+                : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+            }`}
+          >
+            <Table size={16} weight="bold" />
+            <span>Work Management</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => handleMainTabChange("Create Project")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-            activeMainTab === "Create Project"
-              ? "bg-[#5B50EC] text-white shadow-xs"
-              : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-          }`}
-        >
-          <FolderSimplePlus size={16} weight="bold" />
-          <span>Create Project</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => handleMainTabChange("Create Project")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              activeMainTab === "Create Project"
+                ? "bg-[#5B50EC] text-white shadow-xs"
+                : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+            }`}
+          >
+            <FolderSimplePlus size={16} weight="bold" />
+            <span>Create Project</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => handleMainTabChange("Create Team")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-            activeMainTab === "Create Team"
-              ? "bg-[#5B50EC] text-white shadow-xs"
-              : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-          }`}
-        >
-          <UsersThree size={16} weight="bold" />
-          <span>Create Team</span>
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={() => handleMainTabChange("Create Team")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+              activeMainTab === "Create Team"
+                ? "bg-[#5B50EC] text-white shadow-xs"
+                : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+            }`}
+          >
+            <UsersThree size={16} weight="bold" />
+            <span>Create Team</span>
+          </button>
+        </div>
+      )}
 
       {activeMainTab === "Work Management" && (
         <div className="w-full bg-white rounded-3xl border border-gray-100 p-5 sm:p-7 shadow-2xs space-y-5">
@@ -378,7 +402,9 @@ export default function ProductManagerWorkHubView() {
                 Work Management
               </h2>
               <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                Track and manage the work assigned to you by the Chairman.
+                {portalRole === "manager"
+                  ? "Track and manage the work assigned to you by the Project Manager"
+                  : "Track and manage the work assigned to you by the Chairman."}
               </p>
             </div>
           </div>
@@ -397,18 +423,20 @@ export default function ProductManagerWorkHubView() {
               <span>My Work</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => handleSubTabChange("Assigned Work")}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                activeSubTab === "Assigned Work"
-                  ? "bg-[#5B50EC] text-white shadow-xs"
-                  : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              <ArrowsLeftRight size={15} weight="bold" />
-              <span>Assigned Work</span>
-            </button>
+            {portalRole !== "employee" && (
+              <button
+                type="button"
+                onClick={() => handleSubTabChange("Assigned Work")}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  activeSubTab === "Assigned Work"
+                    ? "bg-[#5B50EC] text-white shadow-xs"
+                    : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                <ArrowsLeftRight size={15} weight="bold" />
+                <span>Assigned Work</span>
+              </button>
+            )}
           </div>
 
           {activeSubTab === "Assigned Work" ? (
@@ -899,6 +927,7 @@ export default function ProductManagerWorkHubView() {
 
           {activeCreateProjectSubTab === "AI Project Assistant" ? (
             <PmCreateProjectView
+              portalRole={portalRole}
               onBackToWorkManagement={() =>
                 handleMainTabChange("Work Management")
               }
@@ -908,6 +937,7 @@ export default function ProductManagerWorkHubView() {
             />
           ) : (
             <WorkSplitView
+              portalRole={portalRole === "manager" ? "manager" : "productmanager"}
               onEditProject={() =>
                 handleCreateProjectSubTabChange("AI Project Assistant")
               }

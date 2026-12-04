@@ -53,6 +53,7 @@ const TEAM_OPTIONS: TeamOption[] = [
 interface AllocateProjectModalProps {
   isOpen: boolean
   availableManagers?: string[]
+  portalRole?: "chairman" | "productmanager" | "manager"
   onClose: () => void
   onAllocate: (result: {
     mode: "manager" | "team"
@@ -63,6 +64,7 @@ interface AllocateProjectModalProps {
 export default function AllocateProjectModal({
   isOpen,
   availableManagers,
+  portalRole = "chairman",
   onClose,
   onAllocate,
 }: AllocateProjectModalProps) {
@@ -121,13 +123,13 @@ export default function AllocateProjectModal({
 
       <form
         onSubmit={handleSubmit}
-        className="relative w-full max-w-[520px] bg-white rounded-3xl shadow-2xl border border-gray-100 p-6 sm:p-7 z-10 space-y-5"
+        className="relative w-full max-w-[520px] max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-gray-100 p-5 sm:p-7 z-10 space-y-5"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
         >
           <X size={16} weight="bold" />
         </button>
@@ -141,12 +143,14 @@ export default function AllocateProjectModal({
               Allocate Project
             </h3>
             <p className="text-xs text-gray-400 mt-0.5">
-              Assign this project to a Project Manager or an existing Team.
+              {portalRole === "manager"
+                ? "Assign this project to a Team Lead or an existing Team."
+                : "Assign this project to a Project Manager or an existing Team."}
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
             type="button"
             onClick={() => {
@@ -172,7 +176,7 @@ export default function AllocateProjectModal({
               size={15}
               className={mode === "manager" ? "text-[#5B50EC]" : "text-gray-400"}
             />
-            <span>Project Manager</span>
+            <span>{portalRole === "manager" ? "Team Lead" : "Project Manager"}</span>
           </button>
 
           <button
@@ -207,7 +211,8 @@ export default function AllocateProjectModal({
         {mode === "manager" ? (
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-gray-800">
-              Project Manager <span className="text-rose-500">*</span>
+              {portalRole === "manager" ? "Project Team Lead" : "Project Manager"}{" "}
+              <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
               <button
@@ -222,7 +227,10 @@ export default function AllocateProjectModal({
                       selectedManager ? "text-gray-800" : "text-gray-400"
                     }
                   >
-                    {selectedManager || "Select Project Manager"}
+                    {selectedManager ||
+                      (portalRole === "manager"
+                        ? "Select Team Leads"
+                        : "Select Project Manager")}
                   </span>
                 </span>
                 <CaretDown size={13} className="text-gray-400 shrink-0" />

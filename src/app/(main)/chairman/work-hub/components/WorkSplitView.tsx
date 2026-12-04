@@ -22,6 +22,7 @@ import EditAllocationModal, {
 import ShareProjectModal from "./ShareProjectModal"
 import DeleteProjectModal from "./DeleteProjectModal"
 import AllocateProjectModal from "./AllocateProjectModal"
+import ViewProjectModal from "./ViewProjectModal"
 
 export interface WorkSplitProject {
   id: string
@@ -89,9 +90,13 @@ const DEFAULT_PROJECTS: WorkSplitProject[] = [
 
 interface WorkSplitViewProps {
   onEditProject?: (projectName: string) => void
+  portalRole?: "chairman" | "productmanager" | "manager"
 }
 
-export default function WorkSplitView({ onEditProject }: WorkSplitViewProps) {
+export default function WorkSplitView({
+  onEditProject,
+  portalRole = "chairman",
+}: WorkSplitViewProps) {
   const [projects, setProjects] = useState<WorkSplitProject[]>(DEFAULT_PROJECTS)
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("Status")
@@ -99,6 +104,7 @@ export default function WorkSplitView({ onEditProject }: WorkSplitViewProps) {
   const [sortDropdownOpen, setSortDropdownOpen] = useState(false)
   const [sortBy, setSortBy] = useState("Last Updated")
   const [openStatusCardId, setOpenStatusCardId] = useState<string | null>(null)
+  const [viewingProjectId, setViewingProjectId] = useState<string | null>(null)
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null)
   const [sharingProjectId, setSharingProjectId] = useState<string | null>(null)
   const [deletingProjectId, setDeletingProjectId] = useState<string | null>(null)
@@ -154,6 +160,7 @@ export default function WorkSplitView({ onEditProject }: WorkSplitViewProps) {
     setEditingProjectId(null)
   }
 
+  const viewingProject = projects.find((p) => p.id === viewingProjectId) || null
   const editingProject = projects.find((p) => p.id === editingProjectId) || null
   const sharingProject = projects.find((p) => p.id === sharingProjectId) || null
   const deletingProject = projects.find((p) => p.id === deletingProjectId) || null
@@ -413,12 +420,13 @@ export default function WorkSplitView({ onEditProject }: WorkSplitViewProps) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                 <div>
                   <div className="flex items-center gap-1.5 text-xs text-gray-500 font-medium mb-2">
                     <User size={14} className="text-[#5B50EC]" weight="regular" />
                     <span>
-                      Project Managers ({project.projectManagers.length})
+                      {portalRole === "manager" ? "Team Leads" : "Project Managers"}{" "}
+                      ({project.projectManagers.length})
                     </span>
                   </div>
                   <div className="flex flex-col items-start gap-1.5">
@@ -473,7 +481,7 @@ export default function WorkSplitView({ onEditProject }: WorkSplitViewProps) {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => onEditProject?.(project.name)}
+                    onClick={() => setViewingProjectId(project.id)}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#C4B5FD] text-[#5B50EC] hover:bg-purple-50/60 bg-white text-xs font-semibold transition-colors cursor-pointer"
                   >
                     <Eye size={14} weight="regular" />
@@ -518,11 +526,27 @@ export default function WorkSplitView({ onEditProject }: WorkSplitViewProps) {
         })}
       </div>
 
+      {viewingProject && (
+        <ViewProjectModal
+          isOpen={Boolean(viewingProject)}
+          project={viewingProject}
+          allocation={getInitialAllocation(viewingProject)}
+          portalRole={portalRole}
+          onClose={() => setViewingProjectId(null)}
+          onEdit={() => {
+            const id = viewingProject.id
+            setViewingProjectId(null)
+            setEditingProjectId(id)
+          }}
+        />
+      )}
+
       {editingProject && (
         <EditAllocationModal
           isOpen={Boolean(editingProject)}
           initialData={getInitialAllocation(editingProject)}
           availableManagers={editingProject.projectManagers}
+          portalRole={portalRole}
           onClose={() => setEditingProjectId(null)}
           onSave={handleSaveAllocation}
         />
@@ -558,6 +582,7 @@ export default function WorkSplitView({ onEditProject }: WorkSplitViewProps) {
         <AllocateProjectModal
           isOpen={Boolean(allocatingProject)}
           availableManagers={allocatingProject.projectManagers}
+          portalRole={portalRole}
           onClose={() => setAllocatingProjectId(null)}
           onAllocate={handleConfirmAllocate}
         />

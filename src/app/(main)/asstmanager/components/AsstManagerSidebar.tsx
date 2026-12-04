@@ -1,55 +1,188 @@
 "use client"
 
-import { UsersThree, CurrencyCircleDollar } from "phosphor-react"
-import ReusableSidebar, {
-  ReusableSidebarItem,
-} from "../../../../../reusableComponents/ReusableSidebar"
+import React, { useState, useEffect, useCallback } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import {
+  SquaresFour,
+  House,
+  UserCircle,
+  CheckCircle,
+  ChatTeardropText,
+  CurrencyCircleDollar,
+  Laptop,
+  Folder,
+  ChartBar,
+  X,
+} from "phosphor-react"
+import { WorkHubTableIcon } from "../../chairman/components/WorkHubTableIcon"
 
-export const asstManagerNavItems: ReusableSidebarItem[] = [
-  { label: "Attendance", href: "/asstmanager/attendance", icon: UsersThree },
+export interface AsstManagerSidebarItem {
+  label: string
+  href: string
+  icon: React.ComponentType<{
+    size?: number
+    weight?: "thin" | "light" | "regular" | "bold" | "fill" | "duotone"
+    className?: string
+  }>
+  exact?: boolean
+}
+
+export const asstManagerSidebarItems: AsstManagerSidebarItem[] = [
+  { label: "Home", href: "/asstmanager", icon: House, exact: true },
+  { label: "Me", href: "/asstmanager/me", icon: UserCircle },
+  { label: "Attendance", href: "/asstmanager/attendance", icon: CheckCircle },
+  { label: "Engage", href: "/asstmanager/engage", icon: ChatTeardropText },
   {
     label: "Finance & Payroll",
     href: "/asstmanager/finance",
     icon: CurrencyCircleDollar,
   },
+  {
+    label: "Work Hub",
+    href: "/asstmanager/work-hub?tab=work-management",
+    icon: WorkHubTableIcon,
+  },
+  { label: "Meetings", href: "/asstmanager/meetings", icon: Laptop },
+  { label: "Drive", href: "/asstmanager/drive", icon: Folder },
+  { label: "Performance", href: "/asstmanager/performance", icon: ChartBar },
 ]
 
-export default function AsstManagerSidebar() {
-  const isAsstManagerItemActive = (
-    item: ReusableSidebarItem,
-    currentPath: string
-  ): boolean => {
-    const isOtherSubRoute = [
-      "/asstmanager/finance",
-      "/assistantmanager/finance",
-    ].some((route) => currentPath === route || currentPath.startsWith(`${route}/`))
+export const asstManagerNavItems = asstManagerSidebarItems
 
+export default function AsstManagerSidebar() {
+  const pathname = usePathname()
+  const [drawerOpen, setDrawerOpen] = useState(false)
+
+  const handleClose = useCallback(() => setDrawerOpen(false), [])
+
+  useEffect(() => {
+    const handleToggle = () => setDrawerOpen((prev) => !prev)
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false)
+    }
+
+    window.addEventListener("toggle-asstmanager-sidebar", handleToggle)
+    window.addEventListener("keydown", handleKeyDown)
+
+    return () => {
+      window.removeEventListener("toggle-asstmanager-sidebar", handleToggle)
+      window.removeEventListener("keydown", handleKeyDown)
+    }
+  }, [])
+
+  const isItemActive = (item: AsstManagerSidebarItem): boolean => {
+    if (!pathname) return false
+    if (item.href.startsWith("/asstmanager/work-hub")) {
+      return pathname.startsWith("/asstmanager/work-hub")
+    }
     if (item.href === "/asstmanager/attendance") {
       return (
-        !isOtherSubRoute &&
-        (currentPath === "/asstmanager" ||
-          currentPath.startsWith("/asstmanager/attendance") ||
-          currentPath.startsWith("/asstmanager/member") ||
-          currentPath.startsWith("/asstmanager/apply-leave") ||
-          currentPath.startsWith("/asstmanager/request-wfh") ||
-          currentPath.startsWith("/asstmanager/requests") ||
-          currentPath.startsWith("/asstmanager/exception-history") ||
-          currentPath === "/assistantmanager" ||
-          currentPath.startsWith("/assistantmanager/attendance"))
+        pathname.startsWith("/asstmanager/attendance") ||
+        pathname.startsWith("/asstmanager/activity") ||
+        pathname.startsWith("/asstmanager/apply-leave") ||
+        pathname.startsWith("/asstmanager/apply-exception") ||
+        pathname.startsWith("/asstmanager/request-wfh") ||
+        pathname.startsWith("/asstmanager/requests") ||
+        pathname.startsWith("/asstmanager/exception-history") ||
+        pathname.startsWith("/asstmanager/member")
       )
     }
-    return currentPath === item.href || currentPath.startsWith(`${item.href}/`)
+    if (item.href === "/asstmanager/finance") {
+      return pathname.startsWith("/asstmanager/finance")
+    }
+    if (item.exact || item.href === "/asstmanager") {
+      return pathname === "/asstmanager" || pathname === "/asstmanager/dashboard"
+    }
+    return pathname === item.href || pathname.startsWith(`${item.href}/`)
   }
 
+  const renderNavList = () => (
+    <div className="flex flex-col gap-2.5 w-full">
+      {asstManagerSidebarItems.map((item) => {
+        const Icon = item.icon
+        const isActive = isItemActive(item)
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => setDrawerOpen(false)}
+            className={`flex flex-col items-center justify-center text-center py-2 px-1.5 min-h-[68px] rounded-2xl transition-all duration-150 select-none ${
+              isActive
+                ? "bg-[#5B50EC] text-white shadow-md shadow-[#5B50EC]/30"
+                : "bg-[#EBECEF] hover:bg-[#E2E4E8] text-[#2D3748]"
+            }`}
+          >
+            <Icon size={22} weight="regular" className="shrink-0" />
+            <span className="text-[11px] font-semibold mt-1 leading-tight break-words text-center">
+              {item.label}
+            </span>
+          </Link>
+        )
+      })}
+    </div>
+  )
+
   return (
-    <ReusableSidebar
-      items={asstManagerNavItems}
-      toggleEventName="toggle-asstmanager-sidebar"
-      closeEventName="close-asstmanager-sidebar"
-      desktopWidthClass="w-[210px] min-w-[210px] max-w-[210px] shrink-0"
-      drawerWidthClass="w-[240px]"
-      isItemActive={isAsstManagerItemActive}
-    />
+    <>
+      {drawerOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            onClick={handleClose}
+            className="fixed inset-0 bg-black/40 backdrop-blur-2xs cursor-pointer"
+          />
+          <aside className="relative w-[170px] bg-white h-full z-10 flex flex-col justify-between py-5 shadow-2xl border-r border-gray-100">
+            <div className="flex flex-col gap-4 flex-1 min-h-0">
+              <div className="flex items-center justify-between px-3 pb-2 border-b border-gray-100">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <div className="w-9 h-9 rounded-xl bg-[#5B50EC] text-white flex items-center justify-center shrink-0">
+                    <SquaresFour size={19} weight="bold" />
+                  </div>
+                  <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <h3 className="text-xs font-bold text-gray-900 leading-tight whitespace-nowrap">
+                      GK-HRMS
+                    </h3>
+                    <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                      ASSISTANT MANAGER
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  className="p-1 rounded-lg text-gray-500 hover:bg-gray-100"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto custom-scrollbar px-3 min-h-0">
+                {renderNavList()}
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      <aside className="hidden lg:flex w-[155px] min-w-[155px] max-w-[155px] bg-white h-full border-r border-gray-100 py-4 flex-col justify-between select-none shrink-0 shadow-2xs">
+        <div className="flex-1 overflow-y-auto custom-scrollbar sidebar-scrollbar px-3 flex flex-col min-h-0">
+          <div className="flex items-center gap-2.5 pb-4 px-1">
+            <div className="w-10 h-10 rounded-2xl bg-[#5B50EC] text-white flex items-center justify-center shrink-0 shadow-md shadow-[#5B50EC]/20">
+              <SquaresFour size={21} weight="bold" />
+            </div>
+            <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              <h2 className="text-[13px] font-bold text-gray-900 leading-tight tracking-tight whitespace-nowrap">
+                GK-HRMS
+              </h2>
+              <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5 whitespace-nowrap">
+                ASSISTANT MANAGER
+              </p>
+            </div>
+          </div>
+
+          <div className="pt-1 flex-1">{renderNavList()}</div>
+        </div>
+      </aside>
+    </>
   )
 }
-

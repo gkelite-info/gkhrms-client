@@ -23,6 +23,7 @@ interface EditAllocationModalProps {
   isOpen: boolean
   initialData: AllocationFormData
   availableManagers?: string[]
+  portalRole?: "chairman" | "productmanager" | "manager"
   onClose: () => void
   onSave: (updated: AllocationFormData) => void
 }
@@ -58,6 +59,7 @@ export default function EditAllocationModal({
   isOpen,
   initialData,
   availableManagers,
+  portalRole = "chairman",
   onClose,
   onSave,
 }: EditAllocationModalProps) {
@@ -140,7 +142,8 @@ export default function EditAllocationModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-gray-700">
-              Project Manager <span className="text-rose-500">*</span>
+              {portalRole === "manager" ? "Team Lead" : "Project Manager"}{" "}
+              <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
               <button
