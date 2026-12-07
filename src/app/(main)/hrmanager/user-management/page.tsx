@@ -670,14 +670,16 @@ function HrManagerContent() {
 
 export default function HrManagerPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="w-full h-96 flex items-center justify-center text-xs text-slate-400">
-          Loading...
-        </div>
-      }
-    >
-      <HrManagerContent />
-    </Suspense>
+    <div className="w-full px-4 sm:px-6 md:px-8 py-4 sm:py-6">
+      <Suspense
+        fallback={
+          <div className="w-full h-96 flex items-center justify-center text-xs text-slate-400">
+            Loading...
+          </div>
+        }
+      >
+        <HrManagerContent />
+      </Suspense>
+    </div>
   )
 }

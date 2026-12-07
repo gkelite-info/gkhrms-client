@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import { usePathname } from "next/navigation"
 import { roleBasedNav } from "./RoleBasedLink"
@@ -19,6 +19,7 @@ import SuperAdminSidebar from "./SuperAdminSidebar"
 import ChairmanSidebar from "./ChairmanSidebar"
 import AsstManagerSidebar from "./AsstManagerSidebar"
 import ReusableSidebar from "../reusableComponents/ReusableSidebar"
+import { createStandardPortalNavItems } from "../src/components/navigation/standardPortalNav"
 
 export default function Sidebar() {
   const pathname = usePathname()
@@ -153,15 +154,16 @@ export default function Sidebar() {
       ? "Admin"
       : role ?? "Employee"
 
-  const navItems = roleBasedNav[activeRole] || []
+  const navItems = pathname?.startsWith("/admin") || activeRole === "Admin"
+    ? createStandardPortalNavItems("/admin")
+    : roleBasedNav[activeRole] || []
 
   return (
     <ReusableSidebar
       items={navItems}
+      brandRoleLabel={activeRole.toUpperCase()}
       toggleEventName="toggle-sidebar"
       closeEventName="close-sidebar"
-      desktopWidthClass="w-[210px] min-w-[210px] max-w-[210px] shrink-0"
-      drawerWidthClass="w-[240px]"
     />
   )
 }
