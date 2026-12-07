@@ -1,12 +1,22 @@
 "use client"
 
+import { UserPlus } from "phosphor-react"
 import ReusableSidebar, {
   ReusableSidebarItem,
 } from "../reusableComponents/ReusableSidebar"
 import { createStandardPortalNavItems } from "../src/components/navigation/standardPortalNav"
 
-export const hrNavItems: ReusableSidebarItem[] =
-  createStandardPortalNavItems("/hr")
+const standardHrNavItems = createStandardPortalNavItems("/hr")
+
+export const hrNavItems: ReusableSidebarItem[] = [
+  standardHrNavItems[0],
+  {
+    label: "User Registration",
+    href: "/hr/user-registration",
+    icon: UserPlus,
+  },
+  ...standardHrNavItems.slice(1),
+]
 
 export default function HrSidebar() {
   const isHrItemActive = (

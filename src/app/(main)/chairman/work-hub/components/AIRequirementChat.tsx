@@ -14,6 +14,7 @@ import {
 } from "phosphor-react"
 import { ChatMessage } from "./types"
 import WorkAllocationPdfModal from "./WorkAllocationPdfModal"
+import ShareProjectModal from "./ShareProjectModal"
 
 const INITIAL_MESSAGES: ChatMessage[] = [
   {
@@ -79,6 +80,12 @@ export default function AIRequirementChat({
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES)
   const [inputMessage, setInputMessage] = useState("")
   const [pdfModalOpen, setPdfModalOpen] = useState(false)
+  const [shareModalOpen, setShareModalOpen] = useState(false)
+  const [sharedEmployeeIds, setSharedEmployeeIds] = useState<string[]>([
+    "emp-pri",
+    "emp-dev",
+    "emp-pun",
+  ])
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -205,6 +212,7 @@ export default function AIRequirementChat({
                       </button>
                       <button
                         type="button"
+                        onClick={() => setShareModalOpen(true)}
                         className="inline-flex items-center gap-1 hover:underline cursor-pointer"
                       >
                         <ShareNetwork size={13} weight="bold" />
@@ -323,6 +331,17 @@ export default function AIRequirementChat({
       <WorkAllocationPdfModal
         isOpen={pdfModalOpen}
         onClose={() => setPdfModalOpen(false)}
+      />
+
+      <ShareProjectModal
+        isOpen={shareModalOpen}
+        projectName="GK Gym Life Revamp"
+        initialSelectedIds={sharedEmployeeIds}
+        onClose={() => setShareModalOpen(false)}
+        onShare={(selectedIds) => {
+          setSharedEmployeeIds(selectedIds)
+          setShareModalOpen(false)
+        }}
       />
     </div>
   )

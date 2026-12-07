@@ -504,16 +504,16 @@ function HrManagerContent() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs min-w-[900px]">
             <thead>
-              <tr className="border-b border-slate-100 text-[12px] font-bold text-slate-700">
-                <th className="pb-3.5 pl-3 font-semibold">Name</th>
-                <th className="pb-3.5 px-3 font-semibold">Employee ID</th>
-                <th className="pb-3.5 px-3 font-semibold">Email</th>
-                <th className="pb-3.5 px-3 font-semibold">Phone</th>
-                <th className="pb-3.5 px-3 font-semibold">Role</th>
-                <th className="pb-3.5 px-3 font-semibold">Department</th>
-                <th className="pb-3.5 px-3 font-semibold">Status</th>
-                <th className="pb-3.5 px-3 font-semibold">Created Date</th>
-                <th className="pb-3.5 pr-3 font-semibold text-center">
+              <tr className="border-b border-slate-100 text-[12px] font-bold text-slate-700 whitespace-nowrap">
+                <th className="pb-3.5 pl-3 font-semibold whitespace-nowrap">Name</th>
+                <th className="pb-3.5 px-3 font-semibold whitespace-nowrap">Employee ID</th>
+                <th className="pb-3.5 px-3 font-semibold whitespace-nowrap">Email</th>
+                <th className="pb-3.5 px-3 font-semibold whitespace-nowrap">Phone</th>
+                <th className="pb-3.5 px-3 font-semibold whitespace-nowrap">Role</th>
+                <th className="pb-3.5 px-3 font-semibold whitespace-nowrap">Department</th>
+                <th className="pb-3.5 px-3 font-semibold whitespace-nowrap">Status</th>
+                <th className="pb-3.5 px-3 font-semibold whitespace-nowrap">Created Date</th>
+                <th className="pb-3.5 pr-3 font-semibold text-center whitespace-nowrap">
                   Action
                 </th>
               </tr>
@@ -534,7 +534,7 @@ function HrManagerContent() {
                     key={user.id}
                     className="hover:bg-slate-50/70 transition-colors group"
                   >
-                    <td className="py-3 pl-3">
+                    <td className="py-3 pl-3 whitespace-nowrap">
                       <div className="flex items-center gap-2.5">
                         <div className="w-7 h-7 rounded-lg bg-[#EEF2FF] text-[#4F46E5] font-bold text-[11px] flex items-center justify-center shrink-0">
                           {user.initials}
@@ -670,14 +670,16 @@ function HrManagerContent() {
 
 export default function HrManagerPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="w-full h-96 flex items-center justify-center text-xs text-slate-400">
-          Loading...
-        </div>
-      }
-    >
-      <HrManagerContent />
-    </Suspense>
+    <div className="w-full px-4 sm:px-6 md:px-8 py-4 sm:py-6">
+      <Suspense
+        fallback={
+          <div className="w-full h-96 flex items-center justify-center text-xs text-slate-400">
+            Loading...
+          </div>
+        }
+      >
+        <HrManagerContent />
+      </Suspense>
+    </div>
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
-import { Users, Layers, ChevronDown } from "lucide-react"
+import { Users, Layers, ChevronDown, ArrowLeft } from "lucide-react"
 import { DepartmentRecord } from "../types"
 
 interface AddDepartmentScreenProps {
@@ -100,23 +100,34 @@ export default function AddDepartmentScreen({
         </p>
       </div>
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onTabChange("users")}
-          className="px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all cursor-pointer"
-        >
-          <Users className="w-4 h-4" />
-          <span>User Registration</span>
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onTabChange("users")}
+            className="px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all cursor-pointer"
+          >
+            <Users className="w-4 h-4" />
+            <span>User Registration</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onTabChange("departments")}
+            className="px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 bg-[#4F46E5] text-white shadow-sm shadow-indigo-200 transition-all cursor-pointer"
+          >
+            <Layers className="w-4 h-4" />
+            <span>Departments</span>
+          </button>
+        </div>
 
         <button
           type="button"
-          onClick={() => onTabChange("departments")}
-          className="px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 bg-[#4F46E5] text-white shadow-sm shadow-indigo-200 transition-all cursor-pointer"
+          onClick={onCancel}
+          className="px-3.5 py-2 rounded-xl bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
         >
-          <Layers className="w-4 h-4" />
-          <span>Departments</span>
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back</span>
         </button>
       </div>
 
