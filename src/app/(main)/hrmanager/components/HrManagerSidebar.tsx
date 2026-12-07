@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import {
   SquaresFour,
   House,
+  UsersThree,
   UserCircle,
   CheckCircle,
   ChatTeardropText,
@@ -30,6 +31,11 @@ export interface HrManagerSidebarItem {
 
 export const hrManagerSidebarItems: HrManagerSidebarItem[] = [
   { label: "Home", href: "/hrmanager", icon: House, exact: true },
+  {
+    label: "User Management",
+    href: "/hrmanager/user-management",
+    icon: UsersThree,
+  },
   { label: "Me", href: "/hrmanager/me", icon: UserCircle },
   { label: "Attendance", href: "/hrmanager/attendance", icon: CheckCircle },
   { label: "Engage", href: "/hrmanager/engage", icon: ChatTeardropText },
