@@ -9,11 +9,11 @@ export default function TechAdminLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="w-full h-[100vh] bg-gradient-to-b from-[#DEDCFA] to-[#F1F1FD] flex flex-col overflow-hidden">
-      <Header />
-      <div className="w-full h-[calc(100%-70px)] flex items-start overflow-hidden">
-        <TechAdminSidebar />
-        <main className="h-full flex-1 min-w-0 flex flex-col overflow-y-auto overflow-x-hidden scrollbar-hide">
+    <div className="w-full h-[100vh] bg-gradient-to-b from-[#DEDCFA] to-[#F1F1FD] flex flex-row overflow-hidden">
+      <TechAdminSidebar />
+      <div className="flex-1 h-full flex flex-col min-w-0 overflow-hidden">
+        <Header />
+        <main className="flex-1 min-h-0 flex flex-col overflow-y-auto overflow-x-hidden scrollbar-hide">
           {children}
         </main>
       </div>
