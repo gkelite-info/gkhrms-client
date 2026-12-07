@@ -1,43 +1,43 @@
 "use client"
 
-import { UsersThree, CurrencyCircleDollar } from "phosphor-react"
 import ReusableSidebar, {
   ReusableSidebarItem,
 } from "../../../../../reusableComponents/ReusableSidebar"
+import { createStandardPortalNavItems } from "../../../../components/navigation/standardPortalNav"
 
-export const techAdminNavItems: ReusableSidebarItem[] = [
-  { label: "Attendance", href: "/techadmin/attendance", icon: UsersThree },
-  {
-    label: "Finance & Payroll",
-    href: "/techadmin/finance",
-    icon: CurrencyCircleDollar,
-  },
-]
+export const techAdminNavItems: ReusableSidebarItem[] =
+  createStandardPortalNavItems("/techadmin")
 
 export default function TechAdminSidebar() {
   const isTechAdminItemActive = (
     item: ReusableSidebarItem,
     currentPath: string
   ): boolean => {
+    if (item.exact || item.href === "/techadmin") {
+      return currentPath === "/techadmin"
+    }
     if (item.href === "/techadmin/attendance") {
       return (
-        currentPath === "/techadmin" ||
-        (currentPath.startsWith("/techadmin") &&
-          !currentPath.startsWith("/techadmin/finance"))
+        currentPath.startsWith("/techadmin/attendance") ||
+        currentPath.startsWith("/techadmin/apply-leave") ||
+        currentPath.startsWith("/techadmin/apply-exception") ||
+        currentPath.startsWith("/techadmin/request-wfh") ||
+        currentPath.startsWith("/techadmin/requests") ||
+        currentPath.startsWith("/techadmin/exception-history") ||
+        currentPath.startsWith("/techadmin/member")
       )
     }
-    return currentPath === item.href || currentPath.startsWith(`${item.href}/`)
+    const baseHref = item.href.split("?")[0]
+    return currentPath === baseHref || currentPath.startsWith(`${baseHref}/`)
   }
 
   return (
     <ReusableSidebar
       items={techAdminNavItems}
+      brandRoleLabel="TECH ADMIN"
       toggleEventName="toggle-techadmin-sidebar"
       closeEventName="close-techadmin-sidebar"
-      desktopWidthClass="w-[210px] min-w-[210px] max-w-[210px] shrink-0"
-      drawerWidthClass="w-[240px]"
       isItemActive={isTechAdminItemActive}
     />
   )
 }
-

@@ -9,9 +9,9 @@ interface InboxModalProps {
 }
 
 export default function InboxModal({ open, onClose }: InboxModalProps) {
-    if (!open) return null
-
     const [active, setActive] = useState<"All" | "Unread" | "Flagged" | "Archived">("All")
+
+    if (!open) return null
 
     const btnBase =
         "px-2 py-1 text-[#111827] text-xs rounded-lg cursor-pointer transition-colors"

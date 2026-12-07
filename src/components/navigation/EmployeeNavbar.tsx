@@ -14,7 +14,6 @@ import {
   Laptop,
   Folder,
   ChartBar,
-  User,
   X,
 } from "phosphor-react"
 import { ReusableSidebarItem } from "../../../reusableComponents/ReusableSidebar"
@@ -38,7 +37,6 @@ export const employeeNavItems: ReusableSidebarItem[] = [
   { label: "Meetings", href: "/employee/engage?tab=meetings", icon: Laptop },
   { label: "Drive", href: "/employee/engage?tab=drive", icon: Folder },
   { label: "Performance", href: "/employee/performance", icon: ChartBar },
-  { label: "Profile", href: "/employee/profile", icon: User },
 ]
 
 export interface EmployeeNavbarProps {
@@ -164,24 +162,22 @@ export default function EmployeeNavbar({ className = "" }: EmployeeNavbarProps) 
       <aside
         className={`hidden lg:flex w-[155px] min-w-[155px] max-w-[155px] h-full flex-col justify-between py-4 bg-white border-r border-gray-100 select-none shrink-0 shadow-2xs ${className}`}
       >
-        <div className="flex-1 overflow-y-auto custom-scrollbar sidebar-scrollbar px-3 flex flex-col min-h-0">
-          <div className="flex items-center gap-2.5 pb-4 px-1 shrink-0">
-            <div className="w-10 h-10 rounded-2xl bg-[#5B50EC] flex items-center justify-center text-white shadow-md shadow-[#5B50EC]/20 shrink-0">
-              <SquaresFour size={21} weight="bold" />
-            </div>
-            <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-              <span className="block text-[13px] font-bold text-gray-900 leading-tight tracking-tight whitespace-nowrap">
-                GK-HRMS
-              </span>
-              <span className="block text-[10px] font-semibold text-slate-400 tracking-wider uppercase mt-0.5 whitespace-nowrap">
-                EMPLOYEE
-              </span>
-            </div>
+        <div className="flex items-center gap-2.5 pb-4 px-4 shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#5B50EC] flex items-center justify-center text-white shadow-md shadow-[#5B50EC]/20 shrink-0">
+            <SquaresFour size={21} weight="bold" />
           </div>
+          <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <span className="block text-[13px] font-bold text-gray-900 leading-tight tracking-tight whitespace-nowrap">
+              GK-HRMS
+            </span>
+            <span className="block text-[10px] font-semibold text-slate-400 tracking-wider uppercase mt-0.5 whitespace-nowrap">
+              EMPLOYEE
+            </span>
+          </div>
+        </div>
 
-          <div className="pt-1 flex-1">
-            {renderNavButtons()}
-          </div>
+        <div className="flex-1 overflow-y-auto custom-scrollbar sidebar-scrollbar px-3 pt-1 min-h-0">
+          {renderNavButtons()}
         </div>
       </aside>
 

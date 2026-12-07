@@ -1,37 +1,43 @@
 "use client"
 
-import { UsersThree } from "phosphor-react"
 import ReusableSidebar, {
   ReusableSidebarItem,
 } from "../../../../../reusableComponents/ReusableSidebar"
+import { createStandardPortalNavItems } from "../../../../components/navigation/standardPortalNav"
 
-export const financeExecutiveNavItems: ReusableSidebarItem[] = [
-  { label: "Attendance", href: "/financeexecutive/attendance", icon: UsersThree },
-]
+export const financeExecutiveNavItems: ReusableSidebarItem[] =
+  createStandardPortalNavItems("/financeexecutive")
 
 export default function FinanceExecutiveSidebar() {
   const isFinanceExecutiveItemActive = (
     item: ReusableSidebarItem,
     currentPath: string
   ): boolean => {
+    if (item.exact || item.href === "/financeexecutive") {
+      return currentPath === "/financeexecutive"
+    }
     if (item.href === "/financeexecutive/attendance") {
       return (
-        currentPath === "/financeexecutive" ||
-        currentPath.startsWith("/financeexecutive")
+        currentPath.startsWith("/financeexecutive/attendance") ||
+        currentPath.startsWith("/financeexecutive/apply-leave") ||
+        currentPath.startsWith("/financeexecutive/apply-exception") ||
+        currentPath.startsWith("/financeexecutive/request-wfh") ||
+        currentPath.startsWith("/financeexecutive/requests") ||
+        currentPath.startsWith("/financeexecutive/exception-history") ||
+        currentPath.startsWith("/financeexecutive/member")
       )
     }
-    return currentPath === item.href || currentPath.startsWith(`${item.href}/`)
+    const baseHref = item.href.split("?")[0]
+    return currentPath === baseHref || currentPath.startsWith(`${baseHref}/`)
   }
 
   return (
     <ReusableSidebar
       items={financeExecutiveNavItems}
+      brandRoleLabel="FINANCE EXECUTIVE"
       toggleEventName="toggle-financeexecutive-sidebar"
       closeEventName="close-financeexecutive-sidebar"
-      desktopWidthClass="w-[210px] min-w-[210px] max-w-[210px] shrink-0"
-      drawerWidthClass="w-[240px]"
       isItemActive={isFinanceExecutiveItemActive}
     />
   )
 }
-

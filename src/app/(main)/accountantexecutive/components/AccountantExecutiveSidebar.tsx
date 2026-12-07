@@ -1,39 +1,43 @@
 "use client"
 
-import { UsersThree, CreditCard } from "phosphor-react"
 import ReusableSidebar, {
   ReusableSidebarItem,
 } from "../../../../../reusableComponents/ReusableSidebar"
+import { createStandardPortalNavItems } from "../../../../components/navigation/standardPortalNav"
 
-export const accountantExecutiveNavItems: ReusableSidebarItem[] = [
-  { label: "Attendance", href: "/accountantexecutive/attendance", icon: UsersThree },
-  { label: "Finance", href: "/accountantexecutive/finance", icon: CreditCard },
-]
+export const accountantExecutiveNavItems: ReusableSidebarItem[] =
+  createStandardPortalNavItems("/accountantexecutive")
 
 export default function AccountantExecutiveSidebar() {
   const isAccountantExecutiveItemActive = (
     item: ReusableSidebarItem,
     currentPath: string
   ): boolean => {
+    if (item.exact || item.href === "/accountantexecutive") {
+      return currentPath === "/accountantexecutive"
+    }
     if (item.href === "/accountantexecutive/attendance") {
       return (
-        currentPath === "/accountantexecutive" ||
-        (currentPath.startsWith("/accountantexecutive/") &&
-          !currentPath.startsWith("/accountantexecutive/finance"))
+        currentPath.startsWith("/accountantexecutive/attendance") ||
+        currentPath.startsWith("/accountantexecutive/apply-leave") ||
+        currentPath.startsWith("/accountantexecutive/apply-exception") ||
+        currentPath.startsWith("/accountantexecutive/request-wfh") ||
+        currentPath.startsWith("/accountantexecutive/requests") ||
+        currentPath.startsWith("/accountantexecutive/exception-history") ||
+        currentPath.startsWith("/accountantexecutive/member")
       )
     }
-    return currentPath === item.href || currentPath.startsWith(`${item.href}/`)
+    const baseHref = item.href.split("?")[0]
+    return currentPath === baseHref || currentPath.startsWith(`${baseHref}/`)
   }
 
   return (
     <ReusableSidebar
       items={accountantExecutiveNavItems}
+      brandRoleLabel="ACCOUNTANT EXECUTIVE"
       toggleEventName="toggle-accountantexecutive-sidebar"
       closeEventName="close-accountantexecutive-sidebar"
-      desktopWidthClass="w-[210px] min-w-[210px] max-w-[210px] shrink-0"
-      drawerWidthClass="w-[240px]"
       isItemActive={isAccountantExecutiveItemActive}
     />
   )
 }
-
