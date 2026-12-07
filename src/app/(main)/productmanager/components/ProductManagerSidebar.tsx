@@ -166,22 +166,22 @@ export default function ProductManagerSidebar() {
       )}
 
       <aside className="hidden lg:flex w-[155px] min-w-[155px] max-w-[155px] bg-white h-full border-r border-gray-100 py-4 flex-col justify-between select-none shrink-0 shadow-2xs">
-        <div className="flex-1 overflow-y-auto custom-scrollbar sidebar-scrollbar px-3 flex flex-col min-h-0">
-          <div className="flex items-center gap-2.5 pb-4 px-1">
-            <div className="w-10 h-10 rounded-2xl bg-[#5B50EC] text-white flex items-center justify-center shrink-0 shadow-md shadow-[#5B50EC]/20">
-              <SquaresFour size={21} weight="bold" />
-            </div>
-            <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-              <h2 className="text-[13px] font-bold text-gray-900 leading-tight tracking-tight whitespace-nowrap">
-                GK-HRMS
-              </h2>
-              <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5 leading-tight whitespace-nowrap">
-                PRODUCT MANAGER
-              </p>
-            </div>
+        <div className="flex items-center gap-2.5 pb-4 px-4 shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-[#5B50EC] text-white flex items-center justify-center shrink-0 shadow-md shadow-[#5B50EC]/20">
+            <SquaresFour size={21} weight="bold" />
           </div>
+          <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <h2 className="text-[13px] font-bold text-gray-900 leading-tight tracking-tight whitespace-nowrap">
+              GK-HRMS
+            </h2>
+            <p className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mt-0.5 leading-tight whitespace-nowrap">
+              PRODUCT MANAGER
+            </p>
+          </div>
+        </div>
 
-          <div className="pt-1 flex-1">{renderNavList()}</div>
+        <div className="flex-1 overflow-y-auto custom-scrollbar sidebar-scrollbar px-3 pt-1 min-h-0">
+          {renderNavList()}
         </div>
       </aside>
     </>

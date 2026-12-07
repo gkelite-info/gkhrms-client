@@ -1,24 +1,26 @@
 "use client"
 
-import { UsersThree, CurrencyCircleDollar } from "phosphor-react"
 import ReusableSidebar, {
   ReusableSidebarItem,
 } from "../../../../../reusableComponents/ReusableSidebar"
+import { createStandardPortalNavItems } from "../../../../components/navigation/standardPortalNav"
 
-export const financeNavItems: ReusableSidebarItem[] = [
-  { label: "Finance", href: "/financemanager/finance", icon: CurrencyCircleDollar },
-  { label: "Attendance", href: "/financemanager/attendance", icon: UsersThree },
-]
+export const financeNavItems: ReusableSidebarItem[] =
+  createStandardPortalNavItems("/financemanager")
 
 export default function FinanceSidebar() {
   const isFinanceItemActive = (
     item: ReusableSidebarItem,
     currentPath: string
   ): boolean => {
-    if (
-      item.href === "/financemanager/attendance" ||
-      item.href === "/finance/attendance"
-    ) {
+    if (item.exact || item.href === "/financemanager") {
+      return (
+        currentPath === "/financemanager" ||
+        currentPath === "/financemanger" ||
+        currentPath === "/finance"
+      )
+    }
+    if (item.href === "/financemanager/attendance") {
       return (
         currentPath.includes("/attendance") ||
         currentPath.includes("/apply-leave") ||
@@ -28,29 +30,17 @@ export default function FinanceSidebar() {
         currentPath.includes("/member")
       )
     }
-    return (
-      (currentPath === "/financemanager" ||
-        currentPath === "/financemanger" ||
-        currentPath === "/finance") ||
-      (currentPath.includes("finance") &&
-        !currentPath.includes("attendance") &&
-        !currentPath.includes("apply-leave") &&
-        !currentPath.includes("request-wfh") &&
-        !currentPath.includes("requests") &&
-        !currentPath.includes("exception-history") &&
-        !currentPath.includes("member"))
-    )
+    const baseHref = item.href.split("?")[0]
+    return currentPath === baseHref || currentPath.startsWith(`${baseHref}/`)
   }
 
   return (
     <ReusableSidebar
       items={financeNavItems}
+      brandRoleLabel="FINANCE MANAGER"
       toggleEventName="toggle-finance-sidebar"
       closeEventName="close-finance-sidebar"
-      desktopWidthClass="w-[210px] min-w-[210px] max-w-[210px] shrink-0"
-      drawerWidthClass="w-[240px]"
       isItemActive={isFinanceItemActive}
     />
   )
 }
-
