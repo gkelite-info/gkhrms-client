@@ -1,5 +1,6 @@
 "use client"
 
+<<<<<<< Updated upstream
 import {
   House,
   User,
@@ -12,10 +13,14 @@ import {
   ChartBar,
   ChatCircleDots,
 } from "phosphor-react"
+=======
+import { UserPlus } from "phosphor-react"
+>>>>>>> Stashed changes
 import ReusableSidebar, {
   ReusableSidebarItem,
 } from "../reusableComponents/ReusableSidebar"
 
+<<<<<<< Updated upstream
 export const hrNavItems: ReusableSidebarItem[] = [
   { label: "Home", href: "/hr", icon: House, exact: true },
   { label: "Me", href: "/hr/me", icon: User },
@@ -43,6 +48,18 @@ export const hrNavItems: ReusableSidebarItem[] = [
     href: "/hr/engage",
     icon: ChatCircleDots,
   },
+=======
+const standardHrNavItems = createStandardPortalNavItems("/hr")
+
+export const hrNavItems: ReusableSidebarItem[] = [
+  standardHrNavItems[0],
+  {
+    label: "User Registration",
+    href: "/hr/user-registration",
+    icon: UserPlus,
+  },
+  ...standardHrNavItems.slice(1),
+>>>>>>> Stashed changes
 ]
 
 export default function HrSidebar() {

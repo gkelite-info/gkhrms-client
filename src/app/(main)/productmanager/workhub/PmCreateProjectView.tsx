@@ -24,6 +24,7 @@ import {
 import AddTeamMemberModal from "../../chairman/work-hub/components/AddTeamMemberModal"
 import WorkAllocationPdfModal from "../../chairman/work-hub/components/WorkAllocationPdfModal"
 import ProjectSavedModal from "../../chairman/work-hub/components/ProjectSavedModal"
+import ShareProjectModal from "../../chairman/work-hub/components/ShareProjectModal"
 import { TeamMemberAssignment } from "../../chairman/work-hub/components/types"
 
 interface PmCreateProjectViewProps {
@@ -188,6 +189,12 @@ export default function PmCreateProjectView({
   portalRole = "productmanager",
 }: PmCreateProjectViewProps) {
   const [selectedProject, setSelectedProject] = useState(ASSIGNED_PROJECTS[0])
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false)
+  const [sharedEmployeeIds, setSharedEmployeeIds] = useState<string[]>([
+    "emp-pri",
+    "emp-dev",
+    "emp-pun",
+  ])
   const [breakdownName, setBreakdownName] = useState(
     "Membership & Booking Execution"
   )
@@ -791,6 +798,7 @@ export default function PmCreateProjectView({
                 </button>
                 <button
                   type="button"
+                  onClick={() => setIsShareModalOpen(true)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-[#5B50EC] hover:bg-[#F3F1FE] text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <ShareNetwork size={13} weight="bold" />
@@ -940,6 +948,17 @@ export default function PmCreateProjectView({
         onGoToWorkSplit={() => {
           setIsSavedModalOpen(false)
           onGoToWorkSplit()
+        }}
+      />
+
+      <ShareProjectModal
+        isOpen={isShareModalOpen}
+        projectName={selectedProject || "GK Gym Life Revamp"}
+        initialSelectedIds={sharedEmployeeIds}
+        onClose={() => setIsShareModalOpen(false)}
+        onShare={(selectedIds) => {
+          setSharedEmployeeIds(selectedIds)
+          setIsShareModalOpen(false)
         }}
       />
     </div>

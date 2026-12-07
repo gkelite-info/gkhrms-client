@@ -353,7 +353,7 @@ export default function DepartmentsView({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs min-w-[800px]">
             <thead>
-              <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider whitespace-nowrap">
                 <th className="pb-3.5 pl-3 font-semibold">DEPARTMENT</th>
                 <th className="pb-3.5 px-3 font-semibold">CODE</th>
                 <th className="pb-3.5 px-3 font-semibold">DEPARTMENT HEAD</th>

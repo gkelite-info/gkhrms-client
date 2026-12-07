@@ -8,6 +8,7 @@ import {
   Building2,
   Calendar,
   ChevronDown,
+  ArrowLeft,
 } from "lucide-react"
 import { UserRecord, UserStatus } from "../types"
 import RegistrationSuccessModal from "./RegistrationSuccessModal"
@@ -165,42 +166,43 @@ export default function RegisterUserScreen({
         </p>
       </div>
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onTabChange("users")}
-          className={`px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-            activeTab === "users"
-              ? "bg-[#4F46E5] text-white shadow-sm shadow-indigo-200"
-              : "bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>User Registration</span>
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onTabChange("users")}
+            className={`px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+              activeTab === "users"
+                ? "bg-[#4F46E5] text-white shadow-sm shadow-indigo-200"
+                : "bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>User Registration</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onTabChange("departments")}
+            className={`px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
+              activeTab === "departments"
+                ? "bg-[#4F46E5] text-white shadow-sm shadow-indigo-200"
+                : "bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            }`}
+          >
+            <Building2 className="w-4 h-4" />
+            <span>Departments</span>
+          </button>
+        </div>
 
         <button
           type="button"
-          onClick={() => onTabChange("departments")}
-          className={`px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer ${
-            activeTab === "departments"
-              ? "bg-[#4F46E5] text-white shadow-sm shadow-indigo-200"
-              : "bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-          }`}
+          onClick={onCancel}
+          className="px-3.5 py-2 rounded-xl bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
         >
-          <Building2 className="w-4 h-4" />
-          <span>Departments</span>
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back</span>
         </button>
-      </div>
-
-      <div className="pt-1">
-        <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-          Register User
-        </h2>
-        <p className="text-xs text-slate-500 font-normal mt-0.5">
-          Add a new user to the HR portal. Fill in the details below and send an
-          invitation email.
-        </p>
       </div>
 
       {errorMessage && (

@@ -474,7 +474,7 @@ export default function DepartmentDetailScreen({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">
                   <th className="py-3 px-4 w-12 text-slate-400 font-semibold">#</th>
                   <th className="py-3 px-4">Designation Name</th>
                   <th className="py-3 px-4">Employees</th>
@@ -714,7 +714,7 @@ export default function DepartmentDetailScreen({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">
                   <th className="py-3 px-4 w-12 text-slate-400 font-semibold">#</th>
                   <th className="py-3 px-4">Employee</th>
                   <th className="py-3 px-4">Employee ID</th>

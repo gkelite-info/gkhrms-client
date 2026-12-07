@@ -1,7 +1,7 @@
 "use client"
 
-import EmployeeMe from "../../employee/me/page"
+import HrMeView from "./components/HrMeView"
 
 export default function HrMePage() {
-  return <EmployeeMe basePath="/hr/me" />
+  return <HrMeView />
 }
