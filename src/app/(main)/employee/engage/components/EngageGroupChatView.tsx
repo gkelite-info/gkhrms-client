@@ -1014,17 +1014,11 @@ export default function EngageGroupChatView() {
 
   return (
     <div className="w-full h-full min-h-0 flex-1 flex flex-col lg:flex-row gap-3.5 sm:gap-4 overflow-hidden select-none">
-        <div className="w-full lg:w-[360px] xl:w-[380px] shrink-0 h-full min-h-0 bg-white rounded-3xl border border-gray-100 shadow-2xs flex flex-col overflow-hidden order-1 lg:order-1">
+        <div className="w-full lg:w-[360px] xl:w-[380px] shrink-0 h-full min-h-0 bg-white rounded-3xl border border-gray-100 shadow-2xs flex flex-col overflow-hidden order-2 lg:order-2">
           <div className="p-3.5 sm:p-4 border-b border-gray-100 flex items-center justify-between shrink-0">
-            <button
-              type="button"
-              onClick={handleBackToTree}
-              className="flex items-center gap-2 text-sm sm:text-base font-bold text-gray-900 hover:text-[#5B50EC] transition-colors cursor-pointer -ml-1 py-1 px-1 rounded-xl"
-              title="Back to Organization Tree"
-            >
-              <ArrowLeft size={18} weight="bold" />
-              <span>Organization Tree</span>
-            </button>
+            <span className="text-sm sm:text-base font-bold text-gray-900">
+              Chats
+            </span>
 
             <div className="flex items-center gap-1.5">
               <button
@@ -1284,9 +1278,18 @@ export default function EngageGroupChatView() {
         </div>
       </div>
 
-      <div className="flex-1 min-w-0 h-full min-h-0 bg-white rounded-3xl border border-gray-100 shadow-2xs flex flex-col overflow-hidden order-2 lg:order-2">
+      <div className="flex-1 min-w-0 h-full min-h-0 bg-white rounded-3xl border border-gray-100 shadow-2xs flex flex-col overflow-hidden order-1 lg:order-1">
         <div className="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between shrink-0 bg-white">
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <button
+              type="button"
+              onClick={handleBackToTree}
+              className="w-8 h-8 rounded-full bg-[#F5F3FF] hover:bg-[#EAE5FF] text-gray-800 hover:text-[#5B50EC] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              title="Back to Organization Tree"
+              aria-label="Back to Organization Tree"
+            >
+              <ArrowLeft size={16} weight="bold" />
+            </button>
             <div
               onClick={() => setIsInfoModalOpen(true)}
               className="flex items-center gap-3 min-w-0 cursor-pointer group"

@@ -9,6 +9,7 @@ import EngageMeetingsView from "./components/EngageMeetingsView"
 import EngageGroupChatView from "./components/EngageGroupChatView"
 import EngageGroupConversationView from "./components/EngageGroupConversationView"
 import EngageHiringView from "./components/EngageHiringView"
+import HrEngageHiringView from "./components/HrEngageHiringView"
 import EngageMyTeamView from "./components/EngageMyTeamView"
 import ContactProfileModal, { ContactProfile } from "./components/ContactProfileModal"
 
@@ -109,9 +110,12 @@ function EngageContent() {
     )
   }
 
+  const isHrHiring = Boolean(pathname?.startsWith("/hrmanager") && tab === "hiring")
+
   return (
     <div className="w-full h-full min-h-0 flex-1 px-3 py-3 sm:px-4 sm:pt-3 md:px-5 md:pt-3 pb-4 sm:pb-5 flex flex-col gap-2.5 sm:gap-3 select-none overflow-hidden">
-      <div className="xl:hidden w-full bg-white rounded-xl p-1.5 flex items-center justify-between gap-2 shadow-xs border border-gray-100 shrink-0">
+      {!isHrHiring && (
+        <div className="xl:hidden w-full bg-white rounded-xl p-1.5 flex items-center justify-between gap-2 shadow-xs border border-gray-100 shrink-0">
         <div className="flex items-center gap-1.5 flex-1">
           <button
             type="button"
@@ -153,6 +157,7 @@ function EngageContent() {
           <VideoCamera size={18} weight="bold" />
         </button>
       </div>
+      )}
 
       <div className="flex-1 min-h-0 flex flex-col xl:flex-row gap-3.5 sm:gap-4 items-stretch overflow-hidden">
         <div
@@ -165,7 +170,11 @@ function EngageContent() {
           ) : isChatActive ? (
             <EngageGroupChatView />
           ) : tab === "hiring" ? (
-            <EngageHiringView />
+            pathname?.startsWith("/hrmanager") ? (
+              <HrEngageHiringView />
+            ) : (
+              <EngageHiringView />
+            )
           ) : tab === "my-team" || tab === "team" ? (
             <EngageMyTeamView />
           ) : (
@@ -173,7 +182,7 @@ function EngageContent() {
           )}
         </div>
 
-        {!isGroupActive && (
+        {!isGroupActive && !isHrHiring && (
           <div
             className={`w-full xl:w-[320px] 2xl:w-[340px] shrink-0 flex flex-col h-[520px] xl:h-full min-h-0 ${
               isChatActive || mobileView === "tree" ? "hidden xl:flex" : "flex"

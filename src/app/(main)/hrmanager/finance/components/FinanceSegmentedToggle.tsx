@@ -5,6 +5,7 @@ import React from "react"
 export interface SegmentedToggleOption<T extends string> {
   id: T
   label: string
+  icon?: React.ComponentType<{ className?: string }>
 }
 
 export interface FinanceSegmentedToggleProps<T extends string> {
@@ -22,28 +23,25 @@ export default function FinanceSegmentedToggle<T extends string>({
 }: FinanceSegmentedToggleProps<T>) {
   return (
     <div
-      className={`w-full bg-white rounded-2xl p-1.5 shadow-2xs border border-slate-100/80 flex items-center justify-between ${className}`}
+      className={`inline-flex w-full sm:w-auto items-center bg-white rounded-xl p-1 shadow-2xs border border-[#EAE7F5] ${className}`}
     >
-      <div
-        className="grid gap-1.5 w-full"
-        style={{
-          gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))`,
-        }}
-      >
+      <div className="flex items-center gap-1 w-full sm:w-auto">
         {options.map((option) => {
           const isActive = option.id === activeId
+          const Icon = option.icon
           return (
             <button
               key={option.id}
               type="button"
               onClick={() => onChange(option.id)}
-              className={`py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer truncate text-center ${
+              className={`flex-1 sm:flex-initial sm:min-w-[140px] py-2 px-4 sm:px-6 rounded-lg text-xs sm:text-sm transition-all cursor-pointer inline-flex items-center justify-center gap-2 whitespace-nowrap ${
                 isActive
-                  ? "bg-[#5B50EC] text-white shadow-xs"
-                  : "bg-[#A3A3A3] text-white hover:bg-[#949494] shadow-2xs"
+                  ? "bg-[#5B50EC] text-white font-semibold shadow-xs"
+                  : "text-[#3D3850] hover:text-[#5B50EC] hover:bg-[#FAF9FD] font-medium"
               }`}
             >
-              {option.label}
+              {Icon && <Icon className="w-3.5 h-3.5 shrink-0" />}
+              <span>{option.label}</span>
             </button>
           )
         })}

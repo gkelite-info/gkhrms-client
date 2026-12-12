@@ -158,29 +158,29 @@ export default function ContactProfileModal({
 
             <div className="mt-3 flex flex-col gap-1.5 text-xs sm:text-sm">
               <div className="flex items-center gap-2">
-                <span className="text-[#6D28D9] font-medium w-34 sm:w-36 flex items-center gap-2 shrink-0 whitespace-nowrap">
-                  <IdentificationCard size={18} weight="regular" className="shrink-0" />
+                <span className="text-[#6D28D9] font-bold w-34 sm:w-36 flex items-center gap-2 shrink-0 whitespace-nowrap">
+                  <IdentificationCard size={18} weight="bold" className="shrink-0" />
                   <span>Employee ID</span>
                 </span>
                 <span className="text-gray-800 font-medium">: {displayEmployeeId}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[#6D28D9] font-medium w-34 sm:w-36 flex items-center gap-2 shrink-0 whitespace-nowrap">
-                  <EnvelopeSimple size={18} weight="regular" className="shrink-0" />
+                <span className="text-[#6D28D9] font-bold w-34 sm:w-36 flex items-center gap-2 shrink-0 whitespace-nowrap">
+                  <EnvelopeSimple size={18} weight="bold" className="shrink-0" />
                   <span>Mail ID</span>
                 </span>
                 <span className="text-gray-800 font-medium truncate">: {displayEmail}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[#6D28D9] font-medium w-34 sm:w-36 flex items-center gap-2 shrink-0 whitespace-nowrap">
-                  <Phone size={18} weight="regular" className="shrink-0" />
+                <span className="text-[#6D28D9] font-bold w-34 sm:w-36 flex items-center gap-2 shrink-0 whitespace-nowrap">
+                  <Phone size={18} weight="bold" className="shrink-0" />
                   <span>Mobile Number</span>
                 </span>
                 <span className="text-gray-800 font-medium">: {displayPhone}</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-[#6D28D9] font-medium w-34 sm:w-36 flex items-center gap-2 shrink-0 whitespace-nowrap">
-                  <Users size={18} weight="regular" className="shrink-0" />
+                <span className="text-[#6D28D9] font-bold w-34 sm:w-36 flex items-center gap-2 shrink-0 whitespace-nowrap">
+                  <Users size={18} weight="bold" className="shrink-0" />
                   <span>Reporting to</span>
                 </span>
                 <span className="text-gray-800 font-medium">: {displayReportingTo}</span>

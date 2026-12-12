@@ -37,6 +37,11 @@ export const hrManagerSidebarItems: HrManagerSidebarItem[] = [
     icon: UserPlus,
   },
   { label: "Me", href: "/hrmanager/me", icon: UserCircle },
+  {
+    label: "Organization Setup",
+    href: "/hrmanager/organization-setup?tab=departments",
+    icon: UserPlus,
+  },
   { label: "Attendance", href: "/hrmanager/attendance", icon: CheckCircle },
   { label: "Engage", href: "/hrmanager/engage", icon: ChatTeardropText },
   {
@@ -79,6 +84,9 @@ export default function HrManagerSidebar() {
     if (!pathname) return false
     if (item.href.startsWith("/hrmanager/work-hub")) {
       return pathname.startsWith("/hrmanager/work-hub")
+    }
+    if (item.href.startsWith("/hrmanager/organization-setup")) {
+      return pathname.startsWith("/hrmanager/organization-setup")
     }
     if (item.href === "/hrmanager/attendance") {
       return (
