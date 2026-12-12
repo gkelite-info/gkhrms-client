@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, Suspense } from "react"
 import Link from "next/link"
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
+import { User, Users } from "lucide-react"
 import { FinanceTabType } from "./types"
 import FinanceTabs, { TabItem, EMPLOYEE_TABS } from "./FinanceTabs"
 import FinanceSummaryView from "./FinanceSummaryView"
@@ -14,6 +15,8 @@ import FinanceTicketsView from "./FinanceTicketsView"
 import PayslipView from "./PayslipView"
 import HrFinanceDirectoryView from "./HrFinanceDirectoryView"
 import HrFinanceEmployeeHeader from "./HrFinanceEmployeeHeader"
+import HrEmployeeDetailsShell, { type HrEmployeePrefill } from "./HrEmployeeDetailsShell"
+import HrEmployeeRecordsView, { type EmployeeRecordItem } from "./HrEmployeeRecordsView"
 import FinanceSegmentedToggle, { SegmentedToggleOption } from "./FinanceSegmentedToggle"
 import {
   HR_PAYROLL_EMPLOYEES,
@@ -28,10 +31,20 @@ export interface FinanceContainerProps {
 
 type HrSubView = "employee" | "org_overview"
 
-const MODE_TOGGLE_OPTIONS: SegmentedToggleOption<"hr" | "personal">[] = [
-  { id: "hr", label: "HR" },
-  { id: "personal", label: "Personal" },
+const MODE_TOGGLE_OPTIONS: SegmentedToggleOption<"employee" | "me">[] = [
+  { id: "employee", label: "Employee", icon: Users },
+  { id: "me", label: "Me", icon: User },
 ]
+
+const ME_EMPLOYEE_PREFILL: HrEmployeePrefill = {
+  firstName: "Eleanor",
+  lastName: "Vance",
+  employeeId: "GK0001",
+  designation: "HR Manager",
+  department: "Human Resources",
+  email: "eleanor.vance@gkhrms.com",
+  joiningDate: "2021-07-01",
+}
 
 const HR_SUBVIEW_LINKS: {
   id: HrSubView
@@ -72,7 +85,8 @@ function FinanceContainerContent({
   const basePath = propBasePath || pathname || "/hrmanager/finance"
 
   const modeParam = searchParams.get("mode")?.toLowerCase()
-  const currentMode: "hr" | "personal" = modeParam === "personal" ? "personal" : "hr"
+  const currentMode: "employee" | "me" =
+    modeParam === "me" || modeParam === "personal" ? "me" : "employee"
 
   const employeeIdParam =
     searchParams.get("employeeId") || searchParams.get("employee")
@@ -117,10 +131,43 @@ function FinanceContainerContent({
     viewParam === "org_overview" ||
     viewParam === "org-overview"
 
-  const hrSubView: HrSubView =
-    variant === "hr" && currentMode === "hr" && !selectedEmployee && isOrgOverviewParam
-      ? "org_overview"
-      : "employee"
+  const prefill: HrEmployeePrefill = useMemo(
+    () => ({
+      firstName: searchParams.get("firstName") || undefined,
+      lastName: searchParams.get("lastName") || undefined,
+      employeeId: searchParams.get("employeeId") || undefined,
+      designation: searchParams.get("designation") || undefined,
+      department: searchParams.get("department") || undefined,
+      email: searchParams.get("email") || undefined,
+      phoneCode: searchParams.get("phoneCode") || undefined,
+      phone: searchParams.get("phone") || undefined,
+      joiningDate: searchParams.get("joiningDate") || undefined,
+    }),
+    [searchParams]
+  )
+
+  const isShellTabParam =
+    rawTab === "employee_details" ||
+    rawTab === "salary_payslips" ||
+    rawTab === "leave" ||
+    rawTab === "reimbursement"
+  const hasSelectedEmployeeForShell = Boolean(
+    selectedEmployee || prefill.firstName || prefill.employeeId
+  )
+  const hasExplicitTabForSelected = Boolean(selectedEmployee && rawTab && !isShellTabParam)
+  const isDirectoryView =
+    viewParam === "directory" ||
+    (variant === "hr" &&
+      currentMode === "employee" &&
+      !hasSelectedEmployeeForShell &&
+      !isShellTabParam &&
+      !isOrgOverviewParam)
+  const isOnboardingShellActive =
+    variant === "hr" &&
+    !isDirectoryView &&
+    !isOrgOverviewParam &&
+    !hasExplicitTabForSelected &&
+    (currentMode === "me" || hasSelectedEmployeeForShell || isShellTabParam)
 
   useEffect(() => {
     if (
@@ -156,16 +203,19 @@ function FinanceContainerContent({
   const currentTabs = useMemo(() => {
     if (customTabs && customTabs.length > 0) return customTabs
     if (variant === "employee") return EMPLOYEE_TABS
-    return variant === "hr" && currentMode === "hr" ? HR_EMPLOYEE_TABS : PERSONAL_TABS
+    return variant === "hr" && currentMode === "employee" ? HR_EMPLOYEE_TABS : PERSONAL_TABS
   }, [customTabs, variant, currentMode])
 
   const buildUrl = (targetTab: FinanceTabType, extraParams?: Record<string, string>) => {
     const params = new URLSearchParams()
     if (variant === "hr") {
-      if (currentMode === "personal") {
-        params.set("mode", "personal")
-      } else if (selectedEmployee) {
-        params.set("employeeId", selectedEmployee.employeeId)
+      if (currentMode === "me") {
+        params.set("mode", "me")
+      } else {
+        params.set("mode", "employee")
+        if (selectedEmployee) {
+          params.set("employeeId", selectedEmployee.employeeId)
+        }
       }
     }
     if (targetTab !== "summary" || params.toString().length > 0) {
@@ -188,12 +238,31 @@ function FinanceContainerContent({
       router.push(`${basePath}?tab=org_overview&view=payslip`)
       return
     }
+    if (isOnboardingShellActive || isShellTabParam) {
+      const params = new URLSearchParams(searchParams.toString())
+      if (!params.get("tab") || params.get("tab") === "summary") {
+        params.set("tab", "salary_payslips")
+      }
+      params.set("view", "payslip")
+      router.push(`${basePath}?${params.toString()}`)
+      return
+    }
     router.push(buildUrl(activeTab, { view: "payslip" }))
   }
 
   const handleClosePayslip = () => {
     if (hrSubView === "org_overview") {
       router.push(`${basePath}?tab=org_overview`)
+      return
+    }
+    if (isOnboardingShellActive || isShellTabParam) {
+      const params = new URLSearchParams(searchParams.toString())
+      params.delete("view")
+      params.delete("payslip")
+      if (!params.get("tab") || params.get("tab") === "summary") {
+        params.set("tab", "salary_payslips")
+      }
+      router.push(`${basePath}?${params.toString()}`)
       return
     }
     router.push(buildUrl(activeTab))
@@ -207,19 +276,44 @@ function FinanceContainerContent({
     router.push(buildUrl(activeTab))
   }
 
+  const hrSubView: HrSubView =
+    variant === "hr" && currentMode === "employee" && !selectedEmployee && isOrgOverviewParam
+      ? "org_overview"
+      : "employee"
+
+  const handleOpenDirectory = () => {
+    router.push(`${basePath}?mode=employee`)
+  }
+
+  const handleViewEmployeeRecord = (rec: EmployeeRecordItem) => {
+    const parts = rec.name.trim().split(/\s+/)
+    const params = new URLSearchParams({
+      mode: "employee",
+      tab: "employee_details",
+      firstName: parts[0] || "",
+      lastName: parts.slice(1).join(" "),
+      employeeId: rec.employeeId,
+      designation: rec.designation,
+      department: rec.department,
+      email: rec.email,
+      joiningDate: rec.joiningInputDate,
+    })
+    router.push(`${basePath}?${params.toString()}`)
+  }
+
   const handleSelectEmployee = (emp: HrPayrollEmployee) => {
-    router.push(`${basePath}?employeeId=${emp.employeeId}&tab=summary`)
+    router.push(`${basePath}?mode=employee&employeeId=${emp.employeeId}`)
   }
 
   const handleBackToDirectory = () => {
-    router.push(basePath)
+    router.push(`${basePath}?mode=employee&view=directory`)
   }
 
-  const handleSwitchMode = (mode: "hr" | "personal") => {
-    if (mode === "personal") {
-      router.push(`${basePath}?mode=personal&tab=summary`)
+  const handleSwitchMode = (mode: "employee" | "me") => {
+    if (mode === "me") {
+      router.push(`${basePath}?mode=me&tab=employee_details`)
     } else {
-      router.push(basePath)
+      router.push(`${basePath}?mode=employee`)
     }
   }
 
@@ -239,7 +333,47 @@ function FinanceContainerContent({
     )
   }
 
-  if (variant === "hr" && currentMode === "hr" && !selectedEmployee) {
+  if (isOnboardingShellActive) {
+    const isMeMode = currentMode === "me"
+    return (
+      <div className="w-full min-h-full max-w-full min-w-0 flex flex-col px-3 pt-2.5 sm:px-4 sm:pt-3 md:px-6 md:pt-3 pb-8 overflow-y-auto overflow-x-hidden scrollbar-hide">
+        <div className="shrink-0 mb-3 select-none">
+          <FinanceSegmentedToggle
+            options={MODE_TOGGLE_OPTIONS}
+            activeId={currentMode}
+            onChange={handleSwitchMode}
+          />
+        </div>
+        <HrEmployeeDetailsShell
+          employee={isMeMode ? null : selectedEmployee}
+          prefill={isMeMode ? ME_EMPLOYEE_PREFILL : prefill}
+          basePath={basePath}
+          hideBackButton={isMeMode}
+          isMeMode={isMeMode}
+          onBackToDirectory={handleOpenDirectory}
+          onViewPayslip={handleOpenPayslip}
+          onOpenTickets={handleOpenTickets}
+        />
+      </div>
+    )
+  }
+
+  if (variant === "hr" && currentMode === "employee" && isDirectoryView) {
+    return (
+      <div className="w-full min-h-full max-w-full min-w-0 flex flex-col px-3 pt-2.5 sm:px-4 sm:pt-3 md:px-6 md:pt-3 pb-8 overflow-y-auto overflow-x-hidden scrollbar-hide">
+        <div className="shrink-0 mb-3 select-none">
+          <FinanceSegmentedToggle
+            options={MODE_TOGGLE_OPTIONS}
+            activeId={currentMode}
+            onChange={handleSwitchMode}
+          />
+        </div>
+        <HrEmployeeRecordsView onViewEmployee={handleViewEmployeeRecord} />
+      </div>
+    )
+  }
+
+  if (variant === "hr" && currentMode === "employee" && !selectedEmployee) {
     return (
       <div className="w-full min-h-full max-w-full min-w-0 flex flex-col px-3 pt-2.5 sm:px-4 sm:pt-3 md:px-6 md:pt-3 pb-8 overflow-y-auto overflow-x-hidden scrollbar-hide">
         <div className="shrink-0 mb-3 select-none">
@@ -289,14 +423,14 @@ function FinanceContainerContent({
 
   const tabBasePath =
     variant === "hr" && selectedEmployee
-      ? `${basePath}?employeeId=${selectedEmployee.employeeId}`
-      : variant === "hr" && currentMode === "personal"
-      ? `${basePath}?mode=personal`
+      ? `${basePath}?mode=employee&employeeId=${selectedEmployee.employeeId}`
+      : variant === "hr" && currentMode === "me"
+      ? `${basePath}?mode=me`
       : basePath
 
   return (
     <div className="w-full min-h-full max-w-full min-w-0 flex flex-col px-3 pt-2.5 sm:px-4 sm:pt-3 md:px-6 md:pt-3 pb-8 overflow-y-auto overflow-x-hidden scrollbar-hide">
-      {variant === "hr" && currentMode === "personal" && (
+      {variant === "hr" && (
         <div className="shrink-0 mb-3 select-none">
           <FinanceSegmentedToggle
             options={MODE_TOGGLE_OPTIONS}
@@ -306,14 +440,14 @@ function FinanceContainerContent({
         </div>
       )}
 
-      {variant === "hr" && currentMode === "hr" && selectedEmployee && (
+      {variant === "hr" && currentMode === "employee" && selectedEmployee && (
         <div className="shrink-0 mb-2 sm:mb-2.5">
           <HrFinanceEmployeeHeader
             employee={selectedEmployee}
             onSelectEmployee={handleSelectEmployee}
             onBackToDirectory={handleBackToDirectory}
-            currentMode={currentMode}
-            onSwitchMode={handleSwitchMode}
+            currentMode="hr"
+            onSwitchMode={(mode) => handleSwitchMode(mode === "personal" ? "me" : "employee")}
           />
         </div>
       )}
@@ -323,7 +457,7 @@ function FinanceContainerContent({
           activeTab={activeTab}
           onSelectTab={handleSelectTab}
           tabs={currentTabs}
-          variant={currentMode === "personal" ? "employee" : variant}
+          variant={currentMode === "me" ? "employee" : variant}
         />
       </div>
 
@@ -340,7 +474,7 @@ function FinanceContainerContent({
             onViewPayslip={handleOpenPayslip}
             basePath={tabBasePath}
             employee={selectedEmployee || undefined}
-            isHrMode={variant === "hr" && currentMode === "hr"}
+            isHrMode={variant === "hr" && currentMode === "employee"}
           />
         )}
 

@@ -7,6 +7,7 @@ import {
   SquaresFour,
   House,
   UserCircle,
+  UserPlus,
   CheckCircle,
   ChatTeardropText,
   CurrencyCircleDollar,
@@ -31,6 +32,11 @@ export interface ChairmanSidebarItem {
 export const chairmanNavItems: ChairmanSidebarItem[] = [
   { label: "Home", href: "/chairman", icon: House, exact: true },
   { label: "Me", href: "/chairman/me", icon: UserCircle },
+  {
+    label: "Organization Setup",
+    href: "/chairman/organization-setup?tab=departments",
+    icon: UserPlus,
+  },
   { label: "Attendance", href: "/chairman/attendance", icon: CheckCircle },
   { label: "Engage", href: "/chairman/engage", icon: ChatTeardropText },
   { label: "Finance & Payroll", href: "/chairman/finance", icon: CurrencyCircleDollar },
@@ -65,6 +71,9 @@ export default function ChairmanSidebar() {
     if (!pathname) return false
     if (item.href.startsWith("/chairman/work-hub")) {
       return pathname.startsWith("/chairman/work-hub")
+    }
+    if (item.href.startsWith("/chairman/organization-setup")) {
+      return pathname.startsWith("/chairman/organization-setup")
     }
     if (item.href === "/chairman/attendance") {
       return (
