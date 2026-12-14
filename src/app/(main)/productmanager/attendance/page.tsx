@@ -9,15 +9,7 @@ import ProjectsOverviewSection from "../components/projects/ProjectsOverviewSect
 import ProductTeamAttendanceSection from "../components/ProductTeamAttendanceSection"
 import ProductManagerRequestsSection from "../components/ProductManagerRequestsSection"
 import ProductManagerExceptionHistorySection from "../components/ProductManagerExceptionHistorySection"
-import ProfileSummaryCard from "../../teamlead/components/ProfileSummaryCard"
-import AttendanceDonutCard from "../../teamlead/components/AttendanceDonutCard"
-import AttendanceRequestsCard from "../../teamlead/components/AttendanceRequestsCard"
-import PerformanceDonutCard from "../../teamlead/components/PerformanceDonutCard"
-import AttendanceStatsCard from "../../teamlead/components/AttendanceStatsCard"
-import TimingsCard from "../../teamlead/components/TimingsCard"
-import ActionsCard from "../../teamlead/components/ActionsCard"
-import LeaveBalanceSection from "../../teamlead/components/LeaveBalanceSection"
-import AttendanceLogSection from "../../teamlead/components/AttendanceLogSection"
+import HrMyAttendanceTab from "../../hr/attendance-leaves/components/HrMyAttendanceTab"
 import TeamLeadAttendanceFormContainer from "../../teamlead/components/attendance-forms/TeamLeadAttendanceFormContainer"
 
 function ProductManagerAttendanceContent() {
@@ -76,26 +68,13 @@ function ProductManagerAttendanceContent() {
       ) : activeTab === "exception-history" ? (
         <ProductManagerExceptionHistorySection />
       ) : (
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <ProfileSummaryCard name="Alexander" employeeId="154356" />
-            <AttendanceDonutCard />
-            <AttendanceRequestsCard newApprovalCount={3} pendingCount={2} />
-            <PerformanceDonutCard score={95} subtitle="This Month (OCT)" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
-            <AttendanceStatsCard />
-            <TimingsCard />
-            <div className="md:col-span-2 lg:col-span-1">
-              <ActionsCard />
-            </div>
-          </div>
-
-          <LeaveBalanceSection />
-
-          <AttendanceLogSection />
-        </>
+        <HrMyAttendanceTab
+          basePath="/productmanager/attendance"
+          userName="Alexander"
+          employeeId="154356"
+          department="Product Management"
+          requestsHref="/productmanager/attendance?tab=requests"
+        />
       )}
     </div>
   )

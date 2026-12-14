@@ -3,18 +3,110 @@
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
 import AttendanceTabs, { TabKey } from "./AttendanceTabs"
 import TeamAttendanceSection from "./TeamAttendanceSection"
-import ProfileSummaryCard from "./ProfileSummaryCard"
-import AttendanceDonutCard from "./AttendanceDonutCard"
-import AttendanceRequestsCard from "./AttendanceRequestsCard"
-import PerformanceDonutCard from "./PerformanceDonutCard"
-import AttendanceStatsCard from "./AttendanceStatsCard"
-import TimingsCard from "./TimingsCard"
-import ActionsCard from "./ActionsCard"
-import LeaveBalanceSection from "./LeaveBalanceSection"
-import AttendanceLogSection from "./AttendanceLogSection"
 import TeamLeadRequestsSection from "./TeamLeadRequestsSection"
 import TeamLeadApplyLeaveSection from "./TeamLeadApplyLeaveSection"
 import TeamLeadExceptionHistorySection from "./exception-history/TeamLeadExceptionHistorySection"
+import HrMyAttendanceTab from "../../hr/attendance-leaves/components/HrMyAttendanceTab"
+
+interface PortalAttendanceConfig {
+  prefix: string
+  basePath: string
+  userName: string
+  employeeId: string
+  department: string
+  requestsHref: string
+}
+
+const PORTAL_ATTENDANCE_CONFIGS: PortalAttendanceConfig[] = [
+  {
+    prefix: "/superadmin",
+    basePath: "/superadmin/attendance",
+    userName: "Dr. G. Krishna",
+    employeeId: "SA1001",
+    department: "Executive",
+    requestsHref: "/superadmin/attendance?tab=requests",
+  },
+  {
+    prefix: "/chairman",
+    basePath: "/chairman/attendance",
+    userName: "Ramesh Kumar",
+    employeeId: "CH1001",
+    department: "Executive",
+    requestsHref: "/chairman/attendance",
+  },
+  {
+    prefix: "/asstmanager",
+    basePath: "/asstmanager/attendance",
+    userName: "Amitabh Sen",
+    employeeId: "AM1001",
+    department: "Operations",
+    requestsHref: "/asstmanager/attendance?tab=requests&subtab=team-requests",
+  },
+  {
+    prefix: "/techadmin",
+    basePath: "/techadmin/attendance",
+    userName: "Karthik Raman",
+    employeeId: "TECH1001",
+    department: "Technology",
+    requestsHref: "/techadmin/attendance?tab=requests",
+  },
+  {
+    prefix: "/accountantmanager",
+    basePath: "/accountantmanager/attendance",
+    userName: "Suresh Iyer",
+    employeeId: "ACC1002",
+    department: "Accounting",
+    requestsHref: "/accountantmanager/attendance?tab=requests",
+  },
+  {
+    prefix: "/accountantexecutive",
+    basePath: "/accountantexecutive/attendance",
+    userName: "Vikram Sen",
+    employeeId: "ACC2048",
+    department: "Accounting",
+    requestsHref: "/accountantexecutive/attendance?tab=requests",
+  },
+  {
+    prefix: "/financeexecutive",
+    basePath: "/financeexecutive/attendance",
+    userName: "Aakash Sharma",
+    employeeId: "FIN2045",
+    department: "Finance",
+    requestsHref: "/financeexecutive/attendance?tab=requests",
+  },
+  {
+    prefix: "/financemanager",
+    basePath: "/financemanager/attendance",
+    userName: "Rohan Verma",
+    employeeId: "FIN1004",
+    department: "Finance",
+    requestsHref: "/financemanager/attendance?tab=requests",
+  },
+  {
+    prefix: "/finance",
+    basePath: "/financemanager/attendance",
+    userName: "Rohan Verma",
+    employeeId: "FIN1004",
+    department: "Finance",
+    requestsHref: "/financemanager/attendance?tab=requests",
+  },
+  {
+    prefix: "/employee",
+    basePath: "/employee/attendance",
+    userName: "John Doe",
+    employeeId: "154380",
+    department: "Technology",
+    requestsHref: "/employee/attendance?tab=requests",
+  },
+]
+
+const DEFAULT_ATTENDANCE_CONFIG: Omit<PortalAttendanceConfig, "prefix"> = {
+  basePath: "/teamlead/attendance",
+  userName: "Alexander",
+  employeeId: "154356",
+  department: "Technology",
+  requestsHref: "/teamlead/attendance?tab=requests",
+}
 
 export default function TeamLeadAttendanceContent() {
   const router = useRouter()
@@ -91,7 +183,9 @@ export default function TeamLeadAttendanceContent() {
     router.push(`${basePath}?tab=${newTab}`)
   }
 
-  const is3Col = isEmployeeLike && !isAsstManager
+  const portalConfig =
+    PORTAL_ATTENDANCE_CONFIGS.find((cfg) => pathname?.startsWith(cfg.prefix)) ??
+    DEFAULT_ATTENDANCE_CONFIG
 
   return (
     <div className="w-full flex-1 p-3 sm:p-4 md:p-6 pb-16 sm:pb-8 flex flex-col gap-4 sm:gap-5 max-w-[1600px] mx-auto animate-in fade-in duration-200 min-w-0">
@@ -104,84 +198,13 @@ export default function TeamLeadAttendanceContent() {
       ) : activeTab === "exception-history" ? (
         <TeamLeadExceptionHistorySection />
       ) : (
-        <>
-          <div
-            className={`grid gap-4 ${
-              is3Col
-                ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
-            }`}
-          >
-            <ProfileSummaryCard
-              name={
-                isSuperAdmin
-                  ? "Dr. G. Krishna"
-                  : isChairman
-                  ? "Ramesh Kumar"
-                  : isAsstManager
-                  ? "Amitabh Sen"
-                  : isTechAdmin
-                  ? "Karthik Raman"
-                  : isAccountantManager
-                  ? "Suresh Iyer"
-                  : isAccountantExecutive
-                  ? "Vikram Sen"
-                  : isFinanceExecutive
-                  ? "Aakash Sharma"
-                  : isFinance
-                  ? "Rohan Verma"
-                  : isEmployee
-                  ? "John Doe"
-                  : "Alexander"
-              }
-              employeeId={
-                isSuperAdmin
-                  ? "SA1001"
-                  : isChairman
-                  ? "CH1001"
-                  : isAsstManager
-                  ? "AM1001"
-                  : isTechAdmin
-                  ? "TECH1001"
-                  : isAccountantManager
-                  ? "ACC1002"
-                  : isAccountantExecutive
-                  ? "ACC2048"
-                  : isFinanceExecutive
-                  ? "FIN2045"
-                  : isFinance
-                  ? "FIN1004"
-                  : isEmployee
-                  ? "154380"
-                  : "154356"
-              }
-            />
-            <AttendanceDonutCard />
-            {!is3Col && (
-              <AttendanceRequestsCard
-                newApprovalCount={3}
-                pendingCount={2}
-              />
-            )}
-            <PerformanceDonutCard
-              score={95}
-              subtitle="This Month (OCT)"
-              className={is3Col ? "sm:col-span-2 lg:col-span-1" : undefined}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
-            <AttendanceStatsCard />
-            <TimingsCard />
-            <div className="md:col-span-2 lg:col-span-1">
-              <ActionsCard />
-            </div>
-          </div>
-
-          <LeaveBalanceSection />
-
-          <AttendanceLogSection />
-        </>
+        <HrMyAttendanceTab
+          basePath={portalConfig.basePath}
+          userName={portalConfig.userName}
+          employeeId={portalConfig.employeeId}
+          department={portalConfig.department}
+          requestsHref={portalConfig.requestsHref}
+        />
       )}
     </div>
   )
