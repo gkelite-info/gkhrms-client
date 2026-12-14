@@ -5,16 +5,8 @@ import { useSearchParams, useRouter } from "next/navigation"
 import ManagerAttendanceTabs, { ManagerTabKey } from "../components/ManagerAttendanceTabs"
 import ManagerTabHeaderBanner from "../components/ManagerTabHeaderBanner"
 import ManagerTeamAttendanceSection from "../components/ManagerTeamAttendanceSection"
-import ProfileSummaryCard from "../../teamlead/components/ProfileSummaryCard"
-import AttendanceDonutCard from "../../teamlead/components/AttendanceDonutCard"
-import AttendanceRequestsCard from "../../teamlead/components/AttendanceRequestsCard"
-import PerformanceDonutCard from "../../teamlead/components/PerformanceDonutCard"
-import AttendanceStatsCard from "../../teamlead/components/AttendanceStatsCard"
-import TimingsCard from "../../teamlead/components/TimingsCard"
-import ActionsCard from "../../teamlead/components/ActionsCard"
-import LeaveBalanceSection from "../../teamlead/components/LeaveBalanceSection"
+import HrMyAttendanceTab from "../../hr/attendance-leaves/components/HrMyAttendanceTab"
 import ManagerRequestsSection from "../components/requests/ManagerRequestsSection"
-import AttendanceLogSection from "../../teamlead/components/AttendanceLogSection"
 import TeamLeadExceptionHistorySection from "../../teamlead/components/exception-history/TeamLeadExceptionHistorySection"
 import TeamLeadAttendanceFormContainer from "../../teamlead/components/attendance-forms/TeamLeadAttendanceFormContainer"
 
@@ -71,33 +63,13 @@ function ManagerAttendanceContent() {
       ) : activeTab === "exception-history" ? (
         <TeamLeadExceptionHistorySection />
       ) : (
-        <>
-          <ManagerTabHeaderBanner activeTab={activeTab} />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <ProfileSummaryCard name="David Miller" employeeId="MGR001" />
-            <AttendanceDonutCard />
-            <AttendanceRequestsCard
-              newApprovalCount={4}
-              pendingCount={2}
-              href="/manager/attendance?tab=requests"
-              newApprovalHref="/manager/attendance?tab=requests"
-              pendingHref="/manager/attendance?tab=requests"
-            />
-            <PerformanceDonutCard score={96} subtitle="This Month (OCT)" />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
-            <AttendanceStatsCard />
-            <TimingsCard />
-            <div className="md:col-span-2 lg:col-span-1">
-              <ActionsCard />
-            </div>
-          </div>
-
-          <LeaveBalanceSection />
-
-          <AttendanceLogSection />
-        </>
+        <HrMyAttendanceTab
+          basePath="/manager/attendance"
+          userName="David Miller"
+          employeeId="MGR001"
+          department="Management"
+          requestsHref="/manager/attendance?tab=requests"
+        />
       )}
     </div>
   )
